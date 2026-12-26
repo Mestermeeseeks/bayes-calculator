@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחשבון משפט בייס</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Heebo & Assistant -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'Assistant', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .math-ltr {
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-family: 'Assistant', sans-serif;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        @keyframes slideFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .guide-animate {
+            animation: slideFadeIn 0.35s ease-out both;
+        }
+        .guide-progress-bar {
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+
+    <div class="max-w-3xl mx-auto space-y-6">
+        <!-- כותרת -->
+        <header class="text-center space-y-2.5">
+            <div class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold tracking-wide">
+                כלי עזר להסתברות וסטטיסטיקה
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                מחשבון משפט בייס
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                הזן את ההסתברויות הראשוניות והוסף כמה השערות וכמה ראיות שתרצה לקבלת חישוב מדויק, הצבה מפורטת במשוואה והצגה ויזואלית ברורה.
+            </p>
+            <div class="pt-1">
+                <button type="button" id="btnToggleGuide"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-indigo-200 text-indigo-700 text-sm font-bold shadow-xs hover:bg-indigo-50 transition-colors cursor-pointer">
+                    <span class="w-5 h-5 rounded-full bg-indigo-600 text-white inline-flex items-center justify-center text-[10px]">▶</span>
+                    <span id="btnToggleGuideText">מדריך אינטראקטיבי לשימוש (הסבר שלב-אחר-שלב)</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- נגן מדריך אינטראקטיבי מונפש בתוך הדף -->
+        <section id="interactiveGuideSection" class="bg-slate-900 text-white rounded-3xl shadow-lg border border-slate-800 overflow-hidden">
+            <!-- סרגל עליון של המדריך -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-slate-950/60 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <h2 class="text-sm sm:text-base font-bold text-white">מדריך שדה-אחר-שדה: איזה ערך מזינים בכל משבצת?</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="guideStepCounter" class="text-xs font-bold text-slate-400 math-ltr">1 / 6</span>
+                    <button type="button" id="btnHideGuide" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer">
+                        הסתר
+                    </button>
+                </div>
+            </div>
+
+            <!-- כפתורי פרקים -->
+            <div id="guideChapters" class="flex gap-1.5 overflow-x-auto px-4 py-2.5 bg-slate-900/90 border-b border-slate-800/80 text-xs">
+                <!-- נוצר ב-JS -->
+            </div>
+
+            <!-- מסך ההסבר המרכזי -->
+            <div class="p-5 sm:p-7 min-h-[270px] flex flex-col justify-between gap-4">
+                <div id="guideSlideContent" class="guide-animate space-y-4">
+                    <!-- נוצר ב-JS -->
+                </div>
+
+                <!-- פס התקדמות -->
+                <div class="space-y-3 pt-2">
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="guideProgressBar" class="guide-progress-bar h-full bg-gradient-to-l from-indigo-400 to-emerald-400" style="width: 0%"></div>
+                    </div>
+
+                    <!-- פקדי ניגון -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btnGuidePrev"
+                                class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                                הקודם
+                            </button>
+                            <button type="button" id="btnGuidePlay"
+                                class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                                <span id="guidePlayIcon">▶</span>
+                                <span id="guidePlayLabel">הפעל אוטומטי</span>
+                            </button>
+                            <button type="button" id="btnGuideNext"
+                                class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                                הבא
+                            </button>
+                        </div>
+                        <button type="button" id="btnGuideTryExample"
+                            class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-xs font-bold transition-colors cursor-pointer">
+                            נסה את הדוגמה הזו במחשבון ←
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- כרטיס ראשי -->
+        <main class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+
+            <!-- טאבים למעבר בין 3 המצבים -->
+            <div class="bg-slate-100/80 border-b border-slate-200/80 p-2 sm:p-3 flex flex-col sm:flex-row gap-2" role="tablist" aria-label="בחירת מצב חישוב">
+                <button type="button" id="tabSingle" role="tab" aria-selected="true"
+                    class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 bg-white text-indigo-700 shadow-sm border border-slate-200/60 cursor-pointer">
+                    ראיה אחת (<span class="math-ltr">B</span>)
+                </button>
+                <button type="button" id="tabDouble" role="tab" aria-selected="false"
+                    class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer">
+                    מספר ראיות (<span class="math-ltr">B, C, ...</span>)
+                </button>
+                <button type="button" id="tabMulti" role="tab" aria-selected="false"
+                    class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer">
+                    מספר השערות + ראיות
+                </button>
+            </div>
+
+            <!-- סרגל עליון: שיטת הזנה + דוגמאות מהירות -->
+            <div class="bg-slate-50/80 border-b border-slate-200/80 p-4 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <!-- מעבר בין עשרוני לאחוזים -->
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-semibold text-slate-600">שיטת הזנה:</span>
+                    <div class="inline-flex p-1 bg-slate-200/70 rounded-xl" role="group" aria-label="בחירת שיטת הזנה">
+                        <button type="button" id="btnModeDecimal"
+                            class="px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all duration-200 bg-white text-indigo-700 shadow-sm cursor-pointer">
+                            עשרוני (0–1)
+                        </button>
+                        <button type="button" id="btnModePercent"
+                            class="px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 cursor-pointer">
+                            אחוזים (0%–100%)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- דוגמאות מהירות: ראיה אחת -->
+                <div id="presetsSingle" class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500 ml-1">דוגמאות מהירות:</span>
+                    <button type="button" id="presetMedical"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors cursor-pointer">
+                        בדיקה רפואית
+                    </button>
+                    <button type="button" id="presetSpam"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors cursor-pointer">
+                        אימייל ספאם
+                    </button>
+                </div>
+
+                <!-- דוגמאות מהירות: מספר ראיות -->
+                <div id="presetsDouble" class="hidden flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500 ml-1">דוגמאות מהירות:</span>
+                    <button type="button" id="presetMedicalDouble"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors cursor-pointer">
+                        שתי בדיקות רפואיות
+                    </button>
+                    <button type="button" id="presetSetiDouble"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors cursor-pointer">
+                        אות מהחלל (3 ראיות)
+                    </button>
+                </div>
+
+                <!-- דוגמאות מהירות: מספר השערות -->
+                <div id="presetsMulti" class="hidden flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500 ml-1">דוגמאות מהירות:</span>
+                    <button type="button" id="presetHmo"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors cursor-pointer">
+                        קופות חולים
+                    </button>
+                    <button type="button" id="presetSpaceMulti"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors cursor-pointer">
+                        אות מהחלל (3 השערות, 2 ראיות)
+                    </button>
+                </div>
+            </div>
+
+            <!-- אזור הטופס -->
+            <div class="p-5 sm:p-8 space-y-6">
+
+                <!-- שדות לראיה אחת או מספר ראיות -->
+                <div id="standardFields" class="space-y-6">
+                    <!-- P(A) -->
+                    <div class="space-y-2">
+                        <label for="inputPA" class="text-base sm:text-lg font-bold text-slate-900 flex flex-wrap items-center gap-2">
+                            <span class="math-ltr bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-lg text-sm font-bold border border-indigo-100">P(A)</span>
+                            <span>ההסתברות האפריורית (לפני הראיות)</span>
+                        </label>
+                        <p class="text-sm text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100 leading-relaxed">
+                            מה הסיכוי ההתחלתי שההשערה (<span class="math-ltr font-semibold">A</span>) נכונה עוד לפני שראינו אף ראיה?
+                        </p>
+                        <div class="relative">
+                            <input type="number" id="inputPA" step="any" placeholder="למשל: 0.01"
+                                class="math-ltr w-full text-lg font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all text-right">
+                            <span class="unit-suffix hidden absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-lg select-none">%</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs sm:text-sm bg-indigo-50/60 border border-indigo-100 rounded-xl px-3.5 py-2 text-indigo-900">
+                            <span>חישוב אוטומטי של המשלים (<span class="math-ltr font-semibold">P(¬A) = 1 - P(A)</span>):</span>
+                            <span id="livePNotA" class="math-ltr font-extrabold text-indigo-700">—</span>
+                        </div>
+                    </div>
+
+                    <!-- שדות ראיה בודדת (רק בטאב 1) -->
+                    <div id="singleOnlyFields" class="space-y-6">
+                        <!-- P(B|A) -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100">
+                            <label for="inputPBA" class="text-base sm:text-lg font-bold text-slate-900 flex flex-wrap items-center gap-2">
+                                <span class="math-ltr bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-lg text-sm font-bold border border-emerald-100">P(B|A)</span>
+                                <span>הסתברות הראיה <span class="math-ltr">B</span> אם ההשערה <span class="math-ltr">A</span> נכונה</span>
+                            </label>
+                            <p class="text-sm text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100 leading-relaxed">
+                                בהנחה שההשערה (<span class="math-ltr font-semibold">A</span>) באמת נכונה – מה הסיכוי לקבל את הראיה (<span class="math-ltr font-semibold">B</span>)?
+                            </p>
+                            <div class="relative">
+                                <input type="number" id="inputPBA" step="any" placeholder="למשל: 0.99"
+                                    class="math-ltr w-full text-lg font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all text-right">
+                                <span class="unit-suffix hidden absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-lg select-none">%</span>
+                            </div>
+                        </div>
+
+                        <!-- P(B|¬A) -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100">
+                            <label for="inputPBNotA" class="text-base sm:text-lg font-bold text-slate-900 flex flex-wrap items-center gap-2">
+                                <span class="math-ltr bg-amber-50 text-amber-700 px-2.5 py-0.5 rounded-lg text-sm font-bold border border-amber-100">P(B|¬A)</span>
+                                <span>הסתברות הראיה <span class="math-ltr">B</span> אם ההשערה <span class="math-ltr">A</span> לא נכונה</span>
+                            </label>
+                            <p class="text-sm text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100 leading-relaxed">
+                                בהנחה שההשערה (<span class="math-ltr font-semibold">A</span>) שגויה – מה הסיכוי שבכל זאת נראה את הראיה (<span class="math-ltr font-semibold">B</span>) בטעות / כהתראת שווא?
+                            </p>
+                            <div class="relative">
+                                <input type="number" id="inputPBNotA" step="any" placeholder="למשל: 0.05"
+                                    class="math-ltr w-full text-lg font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all text-right">
+                                <span class="unit-suffix hidden absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-lg select-none">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- רשימה דינמית של ראיות (בטאב 2) -->
+                    <div id="dynamicEvidencesSection" class="hidden space-y-4 pt-3 border-t border-slate-100">
+                        <div class="bg-purple-50/70 border border-purple-100 rounded-2xl p-4 text-xs sm:text-sm text-purple-950/90 leading-relaxed space-y-1.5">
+                            <div>
+                                <span class="font-bold text-purple-900">עדכון בייסיאני סדרתי:</span>
+                                כל ראיה חדשה מעדכנת את ההסתברות שיצאה מהראיה הקודמת, והמחשבון מציג את ההתקדמות שלב-אחר-שלב.
+                            </div>
+                            <div class="text-purple-900/90">
+                                • <strong>ראיות בלתי תלויות מותנית</strong> (למשל שתי בדיקות שלא משפיעות זו על זו): הזן את הסיכוי לכל ראיה בפני עצמה בהינתן <span class="math-ltr font-semibold">A</span> או <span class="math-ltr font-semibold">¬A</span>.<br>
+                                • <strong>ראיות תלויות</strong> (למשל תצפיות שמושפעות מאותה תקלה): הזן את הסיכוי לראיה החדשה <strong>בהינתן שגם הראיות הקודמות כבר קרו</strong>.
+                            </div>
+                        </div>
+                        <div id="stdEvidencesList" class="space-y-4"></div>
+                        <button type="button" id="btnAddStdEvidence"
+                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-purple-200 text-purple-700 font-bold text-sm hover:bg-purple-50 hover:border-purple-300 transition-colors cursor-pointer">
+                            + הוסף ראיה נוספת
+                        </button>
+                    </div>
+                </div>
+
+                <!-- שדות למספר השערות + מספר ראיות (טאב 3) -->
+                <div id="multiFields" class="hidden space-y-6">
+                    <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-sm sm:text-base font-bold text-indigo-900">הניסוח עם הסתברות שלמה + עדכון סדרתי</h2>
+                            <span class="math-ltr text-xs font-bold bg-white text-indigo-700 px-2.5 py-1 rounded-lg border border-indigo-100">
+                                P(A<sub>k</sub> | E<sub>1..m</sub>) ∝ P(A<sub>k</sub>) · Π P(E<sub>j</sub> | A<sub>k</sub>, E<sub>1..j-1</sub>)
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-indigo-900/80 leading-relaxed">
+                            הזן רשימה של השערות זרות (סכום <span class="math-ltr font-semibold">P(Aᵢ)</span> חייב להיות 1 או 100%), סמן את <span class="math-ltr font-semibold">A<sub>k</sub></span> להדגשה, והוסף כמה ראיות שתרצה למטה.
+                        </p>
+                    </div>
+
+                    <!-- כותרות עמודות להשערות -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-800">1. הגדרת ההשערות (<span class="math-ltr">A₁, A₂, ...</span>)</h3>
+                        </div>
+                        <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-2 text-xs font-bold text-slate-600 items-center">
+                            <div class="col-span-1 text-center">A<sub>k</sub></div>
+                            <div class="col-span-6">שם ההשערה (<span class="math-ltr">Aᵢ</span>)</div>
+                            <div class="col-span-4">אפריורי <span class="math-ltr text-indigo-700">P(Aᵢ)</span></div>
+                            <div class="col-span-1 text-center">מחיקה</div>
+                        </div>
+
+                        <div id="hypothesesList" class="space-y-2.5"></div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                            <button type="button" id="btnAddHypothesis"
+                                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-dashed border-indigo-200 text-indigo-700 font-bold text-sm hover:bg-indigo-50 hover:border-indigo-300 transition-colors cursor-pointer">
+                                + הוסף השערה
+                            </button>
+
+                            <div id="multiSumBadge" class="inline-flex items-center justify-between sm:justify-start gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold bg-slate-50 border-slate-200 text-slate-700">
+                                <span>סכום <span class="math-ltr font-bold">Σ P(Aᵢ)</span>:</span>
+                                <span id="multiSumValue" class="math-ltr font-extrabold">0</span>
+                                <span id="multiSumStatus" class="text-xs font-bold"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- רשימה דינמית של ראיות בטאב 3 -->
+                    <div class="space-y-3 pt-4 border-t border-slate-200/80">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-bold text-slate-800">2. הגדרת הראיות (<span class="math-ltr">B, C, ...</span>)</h3>
+                                <span class="text-xs text-slate-500">איך מציבים את הראיות?</span>
+                            </div>
+                            <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3 text-xs sm:text-sm text-emerald-950/90 leading-relaxed">
+                                <strong class="text-emerald-900">איך להציב נכון כל ראיה חדשה?</strong><br>
+                                • <strong>אם הראיות בלתי תלויות מותנית</strong> (ראיה B לא משפיעה על הסיכוי לראיה C בהינתן ההשערה): הזן פשוט את הסיכוי לראות את הראיה החדשה בהינתן שההשערה נכונה.<br>
+                                • <strong>אם הראיות תלויות זו בזו</strong> (למשל שתי בדיקות או שני טלסקופים שמושפעים מאותה תקלה): הזן את הסיכוי לראות את הראיה החדשה <strong>בהינתן שגם כל הראיות הקודמות כבר קרו</strong>. החישוב במחשבון נשאר זהה בשני המקרים.
+                            </div>
+                        </div>
+                        <div id="multiEvidencesList" class="space-y-4"></div>
+                        <button type="button" id="btnAddMultiEvidence"
+                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-emerald-200 text-emerald-700 font-bold text-sm hover:bg-emerald-50 hover:border-emerald-300 transition-colors cursor-pointer">
+                            + הוסף ראיה נוספת להשוואה
+                        </button>
+                    </div>
+                </div>
+
+                <!-- תיבת שגיאה -->
+                <div id="errorBox" class="hidden rounded-xl bg-red-50 border border-red-200 p-4 text-red-700 text-sm font-semibold flex items-start gap-3">
+                    <span class="text-red-500 font-extrabold text-base leading-none mt-0.5">!</span>
+                    <span id="errorText"></span>
+                </div>
+
+                <!-- כפתורי פעולה -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button type="button" id="btnCalculate"
+                        class="flex-1 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-lg py-3.5 px-6 rounded-2xl shadow-sm transition-all cursor-pointer">
+                        חשב
+                    </button>
+                    <button type="button" id="btnClear"
+                        class="sm:w-32 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base py-3.5 px-5 rounded-2xl transition-colors cursor-pointer">
+                        נקה
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- אזור תוצאות -->
+        <section id="resultsSection" class="hidden space-y-5">
+            <!-- כרטיס התוצאה המרכזית -->
+            <div class="bg-gradient-to-br from-indigo-600 to-indigo-800 rounded-3xl p-6 sm:p-8 text-white shadow-md space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span id="resBadge" class="math-ltr inline-block text-xs font-bold bg-white/20 border border-white/25 px-3 py-1 rounded-full">P(A|B)</span>
+                        <p id="resSubheading" class="text-indigo-100 text-sm sm:text-base"></p>
+                    </div>
+                    <div class="text-right sm:text-left">
+                        <div id="resPercent" class="math-ltr text-4xl sm:text-5xl font-extrabold tracking-tight">0%</div>
+                        <div class="text-indigo-200 text-sm font-semibold mt-0.5">
+                            ערך עשרוני: <span id="resDecimal" class="math-ltr font-bold text-white">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- גרף עמודות פשוט לראיה אחת -->
+                <div id="singleBarContainer" class="hidden space-y-2 pt-3 border-t border-white/20">
+                    <div class="flex justify-between text-xs font-semibold text-indigo-100">
+                        <span>סיכוי שההשערה נכונה (<span id="barTruePct" class="math-ltr font-bold text-white">0%</span>)</span>
+                        <span>התראת שווא (<span id="barFalsePct" class="math-ltr font-bold text-white">0%</span>)</span>
+                    </div>
+                    <div class="w-full h-4 bg-white/15 rounded-full overflow-hidden flex">
+                        <div id="barTrueSegment" class="bg-emerald-400 h-full transition-all duration-500" style="width: 0%"></div>
+                        <div id="barFalseSegment" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- גרף התפתחות אמונה דינמי למספר ראיות -->
+                <div id="evolutionChartContainer" class="hidden space-y-3 pt-3 border-t border-white/20">
+                    <div class="text-xs font-bold text-indigo-100">התפתחות האמונה בהשערה A לאורך הראיות:</div>
+                    <div id="evoBarsList" class="space-y-2 text-xs"></div>
+                </div>
+            </div>
+
+            <!-- פירוט ראיה אחת -->
+            <div id="singleStepsCard" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8 space-y-5">
+                <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">פירוט והצבה במשוואה (ראיה אחת)</h3>
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 overflow-x-auto">
+                    <div class="math-ltr flex items-center justify-center gap-3 text-sm sm:text-base font-semibold text-slate-800 whitespace-nowrap min-w-max">
+                        <span>P(A | B) =</span>
+                        <div class="flex flex-col items-center">
+                            <span class="border-b-2 border-slate-700 px-2 pb-1">P(B | A) · P(A)</span>
+                            <span class="px-2 pt-1">P(B | A) · P(A) + P(B | ¬A) · P(¬A)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs sm:text-sm">
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                        <div class="text-slate-500 math-ltr font-semibold">P(¬A)</div>
+                        <div id="valPNotA" class="math-ltr font-bold text-slate-900 mt-1">0</div>
+                    </div>
+                    <div class="bg-emerald-50/60 rounded-xl p-3 border border-emerald-100">
+                        <div class="text-emerald-700 font-semibold">מונה</div>
+                        <div id="valNumerator" class="math-ltr font-bold text-emerald-900 mt-1">0</div>
+                    </div>
+                    <div class="bg-amber-50/60 rounded-xl p-3 border border-amber-100">
+                        <div class="text-amber-700 font-semibold">התראת שווא</div>
+                        <div id="valFalseAlarm" class="math-ltr font-bold text-amber-900 mt-1">0</div>
+                    </div>
+                    <div class="bg-indigo-50/60 rounded-xl p-3 border border-indigo-100">
+                        <div class="text-indigo-700 math-ltr font-semibold">P(B) מכנה</div>
+                        <div id="valDenominator" class="math-ltr font-bold text-indigo-900 mt-1">0</div>
+                    </div>
+                </div>
+                <div class="bg-indigo-50/50 border border-indigo-100 rounded-2xl p-4 text-center math-ltr text-sm sm:text-base font-bold text-indigo-900 overflow-x-auto" id="singleSubstitutionLine"></div>
+            </div>
+
+            <!-- פירוט מספר ראיות -->
+            <div id="doubleStepsCard" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8 space-y-5">
+                <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">פירוט חישוב סדרתי שלב-אחר-שלב</h3>
+                <div id="dynamicStepsList" class="space-y-3 text-sm"></div>
+            </div>
+
+            <!-- פירוט מספר השערות + מספר ראיות -->
+            <div id="multiStepsCard" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <h3 class="text-lg font-bold text-slate-900">תוצאות סופיות לכל ההשערות</h3>
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-xl px-3.5 py-1.5 text-sm font-bold text-indigo-800">
+                        סה״כ ראיות: <span id="multiEvCountBadge" class="math-ltr">1</span>
+                    </div>
+                </div>
+
+                <!-- טבלת תוצאות -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-sm text-right">
+                        <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">השערה</th>
+                                <th class="px-4 py-3 math-ltr text-center">אפריורי P(Aᵢ)</th>
+                                <th class="px-4 py-3 math-ltr text-center">תוצאה מעודכנת</th>
+                            </tr>
+                        </thead>
+                        <tbody id="multiResultsTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+
+                <!-- פירוט ביניים לפי ראיות -->
+                <div class="space-y-2.5">
+                    <h4 class="text-sm font-bold text-slate-800">התפתחות ההשערות לאחר כל ראיה:</h4>
+                    <div id="multiStepByStepList" class="space-y-2 text-xs sm:text-sm"></div>
+                </div>
+
+                <!-- גרף השוואה בין אפריורי למעודכן -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-slate-800">השוואה ויזואלית: לפני הראיות מול אחרי כולן</h4>
+                        <div class="flex items-center gap-4 text-xs font-semibold">
+                            <span class="flex items-center gap-1.5 text-slate-600">
+                                <span class="w-3 h-3 rounded bg-slate-300 inline-block"></span>
+                                אפריורי <span class="math-ltr">P(Aᵢ)</span>
+                            </span>
+                            <span class="flex items-center gap-1.5 text-indigo-700">
+                                <span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>
+                                מעודכן סופי
+                            </span>
+                        </div>
+                    </div>
+                    <div id="multiComparisonChart" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center text-xs text-slate-400 pt-2 pb-6">
+            מחשבון משפט בייס • כל החישובים מתבצעים בזמן אמת בדפדפן
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const EV_LETTERS = 'BCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const PRIOR_SUM_TOLERANCE = 0.005; // סף אחיד לתגית ולחישוב (0.5%)
+
+            // פונקציות עזר לאבטחת HTML (מונעות XSS)
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // מצב האפליקציה
+            let inputMode = 'decimal'; // 'decimal' | 'percent'
+            let evidenceMode = 'single'; // 'single' | 'double' | 'multi'
+
+            // מצב טאב 2: רשימה דינמית של ראיות עבור השערה A
+            let stdEvidences = [
+                { id: 1, name: '', pBA: '', pBNotA: '' },
+                { id: 2, name: '', pBA: '', pBNotA: '' }
+            ];
+            let nextStdEvId = 3;
+
+            // מצב טאב 3: רשימה דינמית של השערות וראיות
+            let hypotheses = [
+                { id: 1, name: 'A1', pA: '' },
+                { id: 2, name: 'A2', pA: '' },
+                { id: 3, name: 'A3', pA: '' }
+            ];
+            let nextHypId = 4;
+            let selectedHighlightId = 1;
+
+            let multiEvidences = [
+                { id: 1, name: '', liks: { 1: '', 2: '', 3: '' } }
+            ];
+            let nextMultiEvId = 2;
+            let lastMultiResults = null;
+
+            // שליפת אלמנטים מה-DOM
+            const tabSingle = document.getElementById('tabSingle');
+            const tabDouble = document.getElementById('tabDouble');
+            const tabMulti = document.getElementById('tabMulti');
+
+            const btnModeDecimal = document.getElementById('btnModeDecimal');
+            const btnModePercent = document.getElementById('btnModePercent');
+
+            const presetsSingle = document.getElementById('presetsSingle');
+            const presetsDouble = document.getElementById('presetsDouble');
+            const presetsMulti = document.getElementById('presetsMulti');
+
+            const standardFields = document.getElementById('standardFields');
+            const singleOnlyFields = document.getElementById('singleOnlyFields');
+            const dynamicEvidencesSection = document.getElementById('dynamicEvidencesSection');
+            const stdEvidencesList = document.getElementById('stdEvidencesList');
+            const btnAddStdEvidence = document.getElementById('btnAddStdEvidence');
+
+            const multiFields = document.getElementById('multiFields');
+            const hypothesesList = document.getElementById('hypothesesList');
+            const btnAddHypothesis = document.getElementById('btnAddHypothesis');
+            const multiEvidencesList = document.getElementById('multiEvidencesList');
+            const btnAddMultiEvidence = document.getElementById('btnAddMultiEvidence');
+
+            const inputPA = document.getElementById('inputPA');
+            const inputPBA = document.getElementById('inputPBA');
+            const inputPBNotA = document.getElementById('inputPBNotA');
+            const livePNotA = document.getElementById('livePNotA');
+
+            const multiSumBadge = document.getElementById('multiSumBadge');
+            const multiSumValue = document.getElementById('multiSumValue');
+            const multiSumStatus = document.getElementById('multiSumStatus');
+
+            const btnCalculate = document.getElementById('btnCalculate');
+            const btnClear = document.getElementById('btnClear');
+            const errorBox = document.getElementById('errorBox');
+            const errorText = document.getElementById('errorText');
+            const resultsSection = document.getElementById('resultsSection');
+
+            // === מדריך אינטראקטיבי מונפש (תחליף חד וברור לסרטון הסבר) ===
+            const guideSlides = [
+                {
+                    title: '1. בחירת מצב ושיטה',
+                    duration: 11000,
+                    actionLabel: null,
+                    html:
+                        '<div class="space-y-3.5">' +
+                            '<div class="text-xs font-bold text-indigo-300 uppercase tracking-wide">שלב 1 מתוך 10 • התחלה</div>' +
+                            '<p class="text-slate-200 text-sm sm:text-base leading-relaxed">לפני שמקלידים מספרים, בוחרים למעלה <strong class="text-white">איזה טאב מתאים לשאלה</strong> ו<strong class="text-white">איך נוח להזין</strong> (עשרוני או אחוזים):</p>' +
+                            '<div class="bg-slate-950/70 border border-slate-700 rounded-2xl p-3.5 space-y-3">' +
+                                '<div class="grid grid-cols-3 gap-1.5 text-[11px] sm:text-xs font-bold text-center">' +
+                                    '<div class="bg-indigo-600 text-white rounded-xl py-2 px-1">ראיה אחת (B)</div>' +
+                                    '<div class="bg-slate-800 text-slate-300 rounded-xl py-2 px-1">מספר ראיות (B, C...)</div>' +
+                                    '<div class="bg-slate-800 text-slate-300 rounded-xl py-2 px-1">מספר השערות + ראיות</div>' +
+                                '</div>' +
+                                '<div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-slate-800">' +
+                                    '<span class="text-slate-400">שיטת הזנה:</span>' +
+                                    '<div class="inline-flex bg-slate-800 rounded-lg p-0.5 font-bold">' +
+                                        '<span class="bg-white text-indigo-700 px-2.5 py-1 rounded-md">עשרוני (0–1)</span>' +
+                                        '<span class="text-slate-300 px-2.5 py-1">אחוזים (0%–100%)</span>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<p class="text-xs text-slate-400">טיפ: מעבר בין עשרוני לאחוזים ממיר אוטומטית את כל המספרים שכבר הקלדת (למשל <span class="math-ltr text-slate-200">0.05 ↔ 5%</span>).</p>' +
+                        '</div>'
+                },
+                {
+                    title: '2. טאב 1: P(A)',
+                    duration: 12000,
+                    actionLabel: null,
+                    html:
+                        '<div class="space-y-3.5">' +
+                            '<div class="text-xs font-bold text-indigo-300">טאב 1 (ראיה אחת) • שדה 1 מתוך 3</div>' +
+                            '<p class="text-slate-200 text-sm sm:text-base leading-relaxed">במשבצת הראשונה מזינים את <strong class="text-white">הסיכוי ההתחלתי</strong> לפני שבדקנו משהו. נשתמש בדוגמת <strong class="text-indigo-200">מחלה שנמצאת אצל 1% מהאוכלוסייה</strong>:</p>' +
+                            '<div class="bg-slate-950/70 border border-indigo-500/50 rounded-2xl p-4 space-y-2.5">' +
+                                '<div class="flex items-center gap-2 text-sm font-bold">' +
+                                    '<span class="math-ltr bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 px-2 py-0.5 rounded-lg text-xs">P(A)</span>' +
+                                    '<span class="text-white">ההסתברות האפריורית (לפני הראיות)</span>' +
+                                '</div>' +
+                                '<div class="bg-white text-slate-900 rounded-xl px-4 py-2.5 font-extrabold text-lg math-ltr text-right border-2 border-indigo-400">0.01</div>' +
+                                '<div class="flex items-center justify-between text-xs bg-indigo-950/80 border border-indigo-500/30 rounded-xl px-3 py-1.5">' +
+                                    '<span class="text-indigo-200">חישוב אוטומטי של המשלים <span class="math-ltr">P(¬A)</span>:</span>' +
+                                    '<span class="math-ltr font-extrabold text-indigo-300">0.99</span>' +
+                                '</div>' +
+                            '</div>' +
+                            '<p class="text-xs text-slate-400">לא צריך להקליד <span class="math-ltr">P(¬A)</span> — המחשבון מחשב לבד <span class="math-ltr">1 - P(A)</span>. במצב אחוזים הקלד פשוט <strong class="text-slate-200 math-ltr">1</strong>.</p>' +
+                        '</div>'
+                },
+                {
+                    title: '3. טאב 1: P(B|A) ו-P(B|¬A)',
+                    duration: 14000,
+                    actionLabel: null,
+                    html:
+                        '<div class="space-y-3.5">' +
+                            '<div class="text-xs font-bold text-indigo-300">טאב 1 (ראיה אחת) • שדות 2 ו-3 מתוך 3</div>' +
+                            '<p class="text-slate-200 text-sm sm:text-base leading-relaxed">כעת מזינים את הסיכוי <strong class="text-white">לקבל את הראיה B (תוצאה חיובית)</strong> בשני מצבים הפוכים:</p>' +
+                            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                                '<div class="bg-slate-950/70 border border-emerald-500/50 rounded-2xl p-3.5 space-y-2">' +
+                                    '<div class="flex items-center justify-between gap-2">' +
+                                        '<span class="math-ltr bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-lg text-xs font-bold">P(B|A)</span>' +
+                                        '<span class="text-[11px] text-emerald-200 font-bold">אם A נכונה (חולה)</span>' +
+                                    '</div>' +
+                                    '<div class="bg-white text-slate-900 rounded-xl px-3 py-2 font-extrabold text-base math-ltr text-right border-2 border-emerald-400">0.99</div>' +
+                                    '<p class="text-[11px] text-slate-300 leading-relaxed">מבין <strong>החולים</strong>, 99% יקבלו בדיקה חיובית.</p>' +
+                                '</div>' +
+                                '<div class="bg-slate-950/70 border border-amber-500/50 rounded-2xl p-3.5 space-y-2">' +
+                                    '<div class="flex items-center justify-between gap-2">' +
+                                        '<span class="math-ltr bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-lg text-xs font-bold">P(B|¬A)</span>' +
+                                        '<span class="text-[11px] text-amber-200 font-bold">אם A שגויה (בריא)</span>' +
+                                    '</div>' +
+                                    '<div class="bg-white text-slate-900 rounded-xl px-3 py-2 font-extrabold text-base math-ltr text-right border-2 border-amber-400">0.05</div>' +
+                                    '<p class="text-[11px] text-slate-300 leading-relaxed">מבין <strong>הבריאים</strong>, 5% יקבלו חיובי בטעות (התראת שווא).</p>' +
+                                '</div>' +
+                            '</div>' +
+                            '<p class="text-xs text-amber-200/90 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2"><strong>שגיאה נפוצה:</strong> שני המספרים האלה לא חייבים להסתכם ל-1! כל אחד מהם נמדד באוכלוסייה נפרדת (חולים מול בריאים).</p>' +
+                        '</div>'
+                },
+                {
+                    title: '4. טאב 1: חישוב ותוצאה',
+                    duration: 12000,
+                    actionLabel: 'טען והרץ בטאב 1 ←',
+                    action: function () { setEvidenceMode('single'); applyPresetMedical(); },
+                    html:
+                        '<div class="space-y-3.5">' +
+                            '<div class="text-xs font-bold text-indigo-300">טאב 1 (ראיה אחת) • לחיצה על "חשב"</div>' +
+                            '<p class="text-slate-200 text-sm sm:text-base leading-relaxed">לאחר לחיצה על כפתור <strong class="text-white">חשב</strong> (או <span class="math-ltr bg-slate-800 px-1.5 py-0.5 rounded text-xs">Enter</span>) מתקבלת התשובה המדויקת:</p>' +
+                            '<div class="bg-gradient-to-br from-indigo-600 to-indigo-800 rounded-2xl p-4 space-y-3">' +
+                                '<div class="flex items-center justify-between">' +
+                                    '<span class="math-ltr text-xs font-bold bg-white/20 px-2.5 py-1 rounded-full">P(A | B)</span>' +
+                                    '<span class="math-ltr text-2xl sm:text-3xl font-extrabold">16.67%</span>' +
+                                '</div>' +
+                                '<div class="w-full h-3.5 bg-white/15 rounded-full overflow-hidden flex">' +
+                                    '<div class="bg-emerald-400 h-full" style="width:16.67%"></div>' +
+                                    '<div class="bg-amber-400 h-full" style="width:83.33%"></div>' +
+                                '</div>' +
+                                '<div class="grid grid-cols-2 gap-2 text-[11px] sm:text-xs">' +
+                                    '<div class="bg-white/10 rounded-lg px-2.5 py-1.5"><strong class="text-emerald-300 math-ltr">9.9</strong> חולים עם חיובי (אמת)</div>' +
+                                    '<div class="bg-white/10 rounded-lg px-2.5 py-1.5"><strong class="text-amber-300 math-ltr">49.5</strong> בריאים עם חיובי (טעות)</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<p class="text-xs text-slate-400">מתוך 1,000 איש: <span class="math-ltr text-slate-200">9.9 / (9.9 + 49.5) = 0.1667</span>. בגלל שהמחלה נדירה, רוב החיוביים הם עדיין התראות שווא.</p>' +
+                        '</div>'
+                },
+                {
+                    title: '5. טאב 2: ראיה ראשונה B',
+                    duration: 12000,
+                    actionLabel: null,
+                    html:
+                        '<div class="space-y-3.5">' +
+                            '<div class="text-xs font-bold text-purple-300">טאב 2 (מספר ראיות) • שלב א׳</div>' +
+                            '<p class="text-slate-200 text-sm sm:text-base leading-relaxed">כשיש <strong class="text-white">אותה השערה A</strong> אבל מגיעות כמה ראיות בזו אחר זו (למשל 2 בדיקות רפואיות), עוברים לטאב 2 וממלאים קודם את <span class="math-ltr text-indigo-200 font-bold">P(A) = 0.01</span> ואז את <strong class="text-purple-200">כרטיס ראיה B</strong>:</p>' +
+                            '<div class="bg-slate-950/70 border border-purple-500/40 rounded-2xl p-3.5 space-y-2.5">' +
+                                '<div class="flex items-center gap-2">' +
+                                    '<span class="text-xs font-extrabold bg-purple-500/25 text-purple-200 px-2 py-0.5 rounded-lg">ראיה B</span>' +
+                                    '<span class="bg-slate-800 text-slate-200 rounded-lg px-2.5 py-1 text-xs flex-1">בדיקה ראשונה</span>' +
+                                '</div>' +
+                                '<div class="grid grid-cols-2 gap-2.5 text-xs">' +
+                                    '<div class="space-y-1">' +
+                                        '<div class="math-ltr text-emerald-300 font-bold">P(B|A)</div>' +
+                                        '<div class="bg-white text-slate-900 rounded-lg px-3 py-1.5 font-bold math-ltr text-right">0.99</div>' +
+                                    '</div>' +
+                                    '<div class="space-y-1">' +
+                                        '<div class="math-ltr text-amber-300 font-bold">P(B|¬A)</div>' +
+                                        '<div class="bg-white text-slate-900 rounded-lg px-3 py-1.5 font-bold math-ltr text-right">0.05</div>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<p class="text-xs text-slate-400">המחשבון שומר את התוצאה של ראיה B (<span class="math-ltr text-slate-200">16.67%</span>) והופך אותה אוטומטית ל-<span class="math-ltr text-slate-200">P(A)</span> החדש של השלב הבא.</p>' +
+                        '</div>'
+                },
+                {
+                    title: '6. טאב 2: הוספת ראיה C',
+                    duration: 14000,
+                    actionLabel: 'טען והרץ בטאב 2 ←',
+                    action: function () { setEvidenceMode('double'); applyPresetMedicalDouble(); },
+                    html:
+                        '<div class="space-y-3.5">' +
+                            '<div class="text-xs font-bold text-purple-300">טאב 2 (מספר ראיות) • שלב ב׳</div>' +
+                            '<p class="text-slate-200 text-sm sm:text-base leading-relaxed">בכרטיס של <strong class="text-purple-200">ראיה C</strong> (בדיקה שנייה) התוויות משתנות אוטומטית ל-<span class="math-ltr text-emerald-300 font-bold">P(C|A, B)</span> ו-<span class="math-ltr text-amber-300 font-bold">P(C|¬A, B)</span>:</p>' +
+                            '<div class="bg-slate-950/70 border border-purple-500/40 rounded-2xl p-3.5 space-y-2.5">' +
+                                '<div class="flex items-center gap-2">' +
+                                    '<span class="text-xs font-extrabold bg-purple-500/25 text-purple-200 px-2 py-0.5 rounded-lg">ראיה C</span>' +
+                                    '<span class="bg-slate-800 text-slate-200 rounded-lg px-2.5 py-1 text-xs flex-1">בדיקה שנייה</span>' +
+                                '</div>' +
+                                '<div class="grid grid-cols-2 gap-2.5 text-xs">' +
+                                    '<div class="space-y-1">' +
+                                        '<div class="math-ltr text-emerald-300 font-bold">P(C|A, B)</div>' +
+                                        '<div class="bg-white text-slate-900 rounded-lg px-3 py-1.5 font-bold math-ltr text-right">0.95</div>' +
+                                    '</div>' +
+                                    '<div class="space-y-1">' +
+                                        '<div class="math-ltr text-amber-300 font-bold">P(C|¬A, B)</div>' +
+                                        '<div class="bg-white text-slate-900 rounded-lg px-3 py-1.5 font-bold math-ltr text-right">0.08</div>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="text-xs text-slate-300 bg-slate-800/80 border border-slate-700 rounded-xl p-2.5 leading-relaxed">' +
+                                '<strong class="text-white">מה מזינים ב-C?</strong> אם שתי הבדיקות <strong>בלתי תלויות</strong> (שיטה/מעבדה שונה), מזינים פשוט את אמינות בדיקה C. אם הן <strong>תלויות</strong> (אותו מכשיר עלול לטעות שוב), מזינים את הסיכוי ל-C <em>בהינתן שגם B יצאה חיובית</em>. התוצאה כאן עולה ל-<strong class="text-emerald-300 math-ltr">70.37%</strong>.' +
+                            '</div>' +
+                        '</div>'
+                },
+                {
+                    title: '7. טאב 3: הגדרת השערות',
+                    duration: 14000,
+                    actionLabel: null,
+                    html:
+                        '<div class="space-y-3.5">' +
+                            '<div class="text-xs font-bold text-emerald-300">טאב 3 (מספר השערות) • חלק 1: רשימת ההשערות</div>' +
+                            '<p class="text-slate-200 text-sm sm:text-base leading-relaxed">כשיש יותר מ-2 הסברים אפשריים (למשל <strong class="text-white">מקור של אות מהחלל</strong>), רושמים כל השערה ואת <strong class="text-indigo-200">הסיכוי ההתחלתי שלה</strong>:</p>' +
+                            '<div class="bg-slate-950/70 border border-indigo-500/40 rounded-2xl p-3 space-y-2 text-xs">' +
+                                '<div class="grid grid-cols-12 gap-2 text-slate-400 font-bold px-1">' +
+                                    '<div class="col-span-2 text-center math-ltr">Aₖ</div>' +
+                                    '<div class="col-span-6">שם ההשערה</div>' +
+                                    '<div class="col-span-4 math-ltr text-left">P(Aᵢ)</div>' +
+                                '</div>' +
+                                '<div class="grid grid-cols-12 gap-2 items-center bg-slate-900 rounded-xl px-2 py-1.5">' +
+                                    '<div class="col-span-2 text-center text-slate-500">○</div>' +
+                                    '<div class="col-span-6 text-white font-semibold">פולסר (A1)</div>' +
+                                    '<div class="col-span-4 bg-white text-slate-900 rounded-lg px-2 py-1 math-ltr font-bold text-right">0.8</div>' +
+                                '</div>' +
+                                '<div class="grid grid-cols-12 gap-2 items-center bg-slate-900 rounded-xl px-2 py-1.5">' +
+                                    '<div class="col-span-2 text-center text-slate-500">○</div>' +
+                                    '<div class="col-span-6 text-white font-semibold">לוויין / הפרעה (A2)</div>' +
+                                    '<div class="col-span-4 bg-white text-slate-900 rounded-lg px-2 py-1 math-ltr font-bold text-right">0.199</div>' +
+                                '</div>' +
+                                '<div class="grid grid-cols-12 gap-2 items-center bg-indigo-950/80 border border-indigo-500/40 rounded-xl px-2 py-1.5">' +
+                                    '<div class="col-span-2 text-center text-indigo-400 font-bold">◉</div>' +
+                                    '<div class="col-span-6 text-indigo-100 font-bold">תרבות חוצנית (A3)</div>' +
+                                    '<div class="col-span-4 bg-white text-slate-900 rounded-lg px-2 py-1 math-ltr font-bold text-right">0.001</div>' +
+                                '</div>' +
+                                '<div class="flex justify-end pt-1">' +
+                                    '<span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-2.5 py-1 rounded-lg font-bold math-ltr">Σ P(Aᵢ) = 1 ✓ תקין</span>' +
+                                '</div>' +
+                            '</div>' +
+                            '<p class="text-xs text-slate-400">כאן הסכום <strong class="text-white">כן חייב להיות 1 (או 100%)</strong> — כי ההשערות חייבות לכסות את כל האפשרויות. סמן <span class="math-ltr text-indigo-300">◉</span> ליד זו שתרצה להדגיש בתוצאה.</p>' +
+                        '</div>'
+                },
+                {
+                    title: '8. טאב 3: ראיה B לכל השערה',
+                    duration: 14000,
+                    actionLabel: null,
+                    html:
+                        '<div class="space-y-3.5">' +
+                            '<div class="text-xs font-bold text-emerald-300">טאב 3 (מספר השערות) • חלק 2: כרטיס ראיה B</div>' +
+                            '<p class="text-slate-200 text-sm sm:text-base leading-relaxed">בכרטיס <strong class="text-emerald-200">ראיה B (טלסקופ 1)</strong> שואלים את עצמך 3 שאלות <em>נפרדות</em>: <strong>"אם ההשערה הזו נכונה — מה הסיכוי שטלסקופ 1 יראה את האות הזה?"</strong></p>' +
+                            '<div class="bg-slate-950/70 border border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5">' +
+                                '<div class="flex items-center gap-2">' +
+                                    '<span class="text-xs font-extrabold bg-emerald-500/25 text-emerald-200 px-2 py-0.5 rounded-lg">ראיה B</span>' +
+                                    '<span class="bg-slate-800 text-slate-200 rounded-lg px-2.5 py-1 text-xs flex-1">טלסקופ 1</span>' +
+                                '</div>' +
+                                '<div class="grid grid-cols-3 gap-2 text-[11px] sm:text-xs">' +
+                                    '<div class="space-y-1">' +
+                                        '<div class="text-slate-300 font-bold truncate">פולסר</div>' +
+                                        '<div class="math-ltr text-emerald-300">P(B|A1)</div>' +
+                                        '<div class="bg-white text-slate-900 rounded-lg px-2 py-1.5 font-bold math-ltr text-right">0.05</div>' +
+                                    '</div>' +
+                                    '<div class="space-y-1">' +
+                                        '<div class="text-slate-300 font-bold truncate">לוויין / הפרעה</div>' +
+                                        '<div class="math-ltr text-emerald-300">P(B|A2)</div>' +
+                                        '<div class="bg-white text-slate-900 rounded-lg px-2 py-1.5 font-bold math-ltr text-right">0.15</div>' +
+                                    '</div>' +
+                                    '<div class="space-y-1">' +
+                                        '<div class="text-slate-300 font-bold truncate">תרבות חוצנית</div>' +
+                                        '<div class="math-ltr text-emerald-300">P(B|A3)</div>' +
+                                        '<div class="bg-white text-slate-900 rounded-lg px-2 py-1.5 font-bold math-ltr text-right">0.95</div>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<p class="text-xs text-amber-200/90 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2"><strong>הכלל הכי חשוב:</strong> המספרים בשורה <span class="math-ltr">0.05 + 0.15 + 0.95 = 1.15</span> — וזה <strong>תקין לגמרי!</strong> הם <em>לא</em> צריכים להסתכם ל-1, כי כל תיבה מניחה השערה אחרת.</p>' +
+                        '</div>'
+                },
+                {
+                    title: '9. טאב 3: הוספת ראיה C',
+                    duration: 14000,
+                    actionLabel: null,
+                    html:
+                        '<div class="space-y-3.5">' +
+                            '<div class="text-xs font-bold text-emerald-300">טאב 3 (מספר השערות) • חלק 3: כרטיס ראיה C</div>' +
+                            '<p class="text-slate-200 text-sm sm:text-base leading-relaxed">לוחצים על <strong class="text-emerald-200">+ הוסף ראיה נוספת להשוואה</strong> ומזינים את הסיכוי לראות את הראיה השנייה (טלסקופ 2) תחת כל השערה:</p>' +
+                            '<div class="bg-slate-950/70 border border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5">' +
+                                '<div class="flex items-center gap-2">' +
+                                    '<span class="text-xs font-extrabold bg-emerald-500/25 text-emerald-200 px-2 py-0.5 rounded-lg">ראיה C</span>' +
+                                    '<span class="bg-slate-800 text-slate-200 rounded-lg px-2.5 py-1 text-xs flex-1">טלסקופ 2</span>' +
+                                '</div>' +
+                                '<div class="grid grid-cols-3 gap-2 text-[11px] sm:text-xs">' +
+                                    '<div class="space-y-1">' +
+                                        '<div class="text-slate-300 font-bold truncate">פולסר</div>' +
+                                        '<div class="math-ltr text-emerald-300">P(C|A1, B)</div>' +
+                                        '<div class="bg-white text-slate-900 rounded-lg px-2 py-1.5 font-bold math-ltr text-right">0.1</div>' +
+                                    '</div>' +
+                                    '<div class="space-y-1">' +
+                                        '<div class="text-slate-300 font-bold truncate">לוויין / הפרעה</div>' +
+                                        '<div class="math-ltr text-emerald-300">P(C|A2, B)</div>' +
+                                        '<div class="bg-white text-slate-900 rounded-lg px-2 py-1.5 font-bold math-ltr text-right">0.25</div>' +
+                                    '</div>' +
+                                    '<div class="space-y-1">' +
+                                        '<div class="text-slate-300 font-bold truncate">תרבות חוצנית</div>' +
+                                        '<div class="math-ltr text-emerald-300">P(C|A3, B)</div>' +
+                                        '<div class="bg-white text-slate-900 rounded-lg px-2 py-1.5 font-bold math-ltr text-right">0.9</div>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<p class="text-xs text-slate-300 leading-relaxed">שים לב לסימון <span class="math-ltr text-emerald-300">P(C|A1, B)</span>: אם טלסקופ 2 <strong>עצמאי</strong> לגמרי, הזן את סיכוי הגילוי הרגיל שלו. אם שניהם חולקים אותה תקלת רדיו/מזג אוויר, הזן את הסיכוי ש-2 יקלוט <em>בהינתן ש-1 כבר קלט</em> (מספר גבוה יותר להפרעה!).</p>' +
+                        '</div>'
+                },
+                {
+                    title: '10. טאב 3: קריאת התוצאות',
+                    duration: 13000,
+                    actionLabel: 'טען והרץ אות מהחלל ←',
+                    action: function () { setEvidenceMode('multi'); applyPresetSpaceMulti(); },
+                    html:
+                        '<div class="space-y-3.5">' +
+                            '<div class="text-xs font-bold text-emerald-300">טאב 3 (מספר השערות) • תוצאה סופית</div>' +
+                            '<p class="text-slate-200 text-sm sm:text-base leading-relaxed">לחיצה על <strong class="text-white">חשב</strong> מחשבת את כל ההשערות במקביל ומציגה איך כל ראיה הזיזה את הסיכויים:</p>' +
+                            '<div class="bg-slate-950/70 border border-slate-700 rounded-2xl p-3.5 space-y-2.5 text-xs">' +
+                                '<div class="space-y-1">' +
+                                    '<div class="flex justify-between"><span class="text-slate-200 font-bold">פולסר</span><span class="math-ltr text-slate-400">80% → <strong class="text-white">32.47%</strong></span></div>' +
+                                    '<div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="bg-slate-400 h-full" style="width:32.47%"></div></div>' +
+                                '</div>' +
+                                '<div class="space-y-1">' +
+                                    '<div class="flex justify-between"><span class="text-slate-200 font-bold">לוויין / הפרעה</span><span class="math-ltr text-slate-400">19.9% → <strong class="text-sky-300">60.58%</strong></span></div>' +
+                                    '<div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="bg-sky-400 h-full" style="width:60.58%"></div></div>' +
+                                '</div>' +
+                                '<div class="space-y-1">' +
+                                    '<div class="flex justify-between"><span class="text-indigo-200 font-bold">תרבות חוצנית (מודגשת Aₖ)</span><span class="math-ltr text-slate-400">0.1% → <strong class="text-emerald-300">6.94%</strong></span></div>' +
+                                    '<div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="bg-emerald-400 h-full" style="width:6.94%"></div></div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<p class="text-xs text-slate-400">אפשר להחליף את כפתור הרדיו <span class="math-ltr text-indigo-300">Aₖ</span> <strong>גם אחרי החישוב</strong> כדי להדגיש השערה אחרת בכרטיס הכחול בלי ללחוץ שוב על "חשב".</p>' +
+                        '</div>'
+                }
+            ];
+
+            let currentGuideIdx = 0;
+            let guidePlaying = false;
+            let guideElapsed = 0;
+            let guideTimer = null;
+
+            const interactiveGuideSection = document.getElementById('interactiveGuideSection');
+            const btnToggleGuide = document.getElementById('btnToggleGuide');
+            const btnToggleGuideText = document.getElementById('btnToggleGuideText');
+            const btnHideGuide = document.getElementById('btnHideGuide');
+            const guideChapters = document.getElementById('guideChapters');
+            const guideSlideContent = document.getElementById('guideSlideContent');
+            const guideProgressBar = document.getElementById('guideProgressBar');
+            const guideStepCounter = document.getElementById('guideStepCounter');
+            const btnGuidePrev = document.getElementById('btnGuidePrev');
+            const btnGuidePlay = document.getElementById('btnGuidePlay');
+            const guidePlayIcon = document.getElementById('guidePlayIcon');
+            const guidePlayLabel = document.getElementById('guidePlayLabel');
+            const btnGuideNext = document.getElementById('btnGuideNext');
+            const btnGuideTryExample = document.getElementById('btnGuideTryExample');
+
+            function renderGuideChapters() {
+                guideChapters.innerHTML = '';
+                guideSlides.forEach(function (slide, idx) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = slide.title;
+                    btn.className = idx === currentGuideIdx
+                        ? 'px-3 py-1 rounded-lg font-bold bg-indigo-600 text-white whitespace-nowrap shrink-0 cursor-pointer'
+                        : 'px-3 py-1 rounded-lg font-semibold bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+                    btn.addEventListener('click', function () {
+                        goToGuideSlide(idx);
+                    });
+                    guideChapters.appendChild(btn);
+                });
+            }
+
+            function goToGuideSlide(idx) {
+                currentGuideIdx = Math.max(0, Math.min(guideSlides.length - 1, idx));
+                guideElapsed = 0;
+                const slide = guideSlides[currentGuideIdx];
+
+                guideSlideContent.classList.remove('guide-animate');
+                void guideSlideContent.offsetWidth;
+                guideSlideContent.innerHTML = slide.html;
+                guideSlideContent.classList.add('guide-animate');
+
+                guideStepCounter.textContent = (currentGuideIdx + 1) + ' / ' + guideSlides.length;
+                guideProgressBar.style.width = '0%';
+                btnGuidePrev.disabled = currentGuideIdx === 0;
+                btnGuideNext.disabled = currentGuideIdx === guideSlides.length - 1;
+
+                if (slide.action && slide.actionLabel) {
+                    btnGuideTryExample.textContent = slide.actionLabel;
+                    btnGuideTryExample.classList.remove('hidden');
+                } else {
+                    btnGuideTryExample.classList.add('hidden');
+                }
+
+                renderGuideChapters();
+            }
+
+            function startGuideTimer() {
+                stopGuideTimer();
+                guideTimer = setInterval(function () {
+                    if (!guidePlaying || interactiveGuideSection.classList.contains('hidden')) return;
+                    const dur = guideSlides[currentGuideIdx].duration;
+                    guideElapsed += 100;
+                    const pct = Math.min(100, (guideElapsed / dur) * 100);
+                    guideProgressBar.style.width = pct + '%';
+                    if (guideElapsed >= dur) {
+                        if (currentGuideIdx < guideSlides.length - 1) {
+                            goToGuideSlide(currentGuideIdx + 1);
+                        } else {
+                            guidePlaying = false;
+                            updateGuidePlayBtn();
+                        }
+                    }
+                }, 100);
+            }
+
+            function stopGuideTimer() {
+                if (guideTimer) {
+                    clearInterval(guideTimer);
+                    guideTimer = null;
+                }
+            }
+
+            function updateGuidePlayBtn() {
+                guidePlayIcon.textContent = guidePlaying ? '⏸' : '▶';
+                guidePlayLabel.textContent = guidePlaying ? 'השהה' : 'הפעל אוטומטי';
+            }
+
+            btnGuidePlay.addEventListener('click', function () {
+                if (!guidePlaying && currentGuideIdx === guideSlides.length - 1 && guideElapsed >= guideSlides[currentGuideIdx].duration) {
+                    goToGuideSlide(0);
+                }
+                guidePlaying = !guidePlaying;
+                updateGuidePlayBtn();
+            });
+
+            btnGuidePrev.addEventListener('click', function () {
+                goToGuideSlide(currentGuideIdx - 1);
+            });
+
+            btnGuideNext.addEventListener('click', function () {
+                goToGuideSlide(currentGuideIdx + 1);
+            });
+
+            btnGuideTryExample.addEventListener('click', function () {
+                const slide = guideSlides[currentGuideIdx];
+                if (slide && slide.action) {
+                    guidePlaying = false;
+                    updateGuidePlayBtn();
+                    slide.action();
+                    document.querySelector('main').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+
+            function setGuideVisible(visible) {
+                interactiveGuideSection.classList.toggle('hidden', !visible);
+                btnToggleGuideText.textContent = visible
+                    ? 'הסתר מדריך אינטראקטיבי'
+                    : 'מדריך אינטראקטיבי לשימוש (הסבר שלב-אחר-שלב)';
+                if (!visible) {
+                    guidePlaying = false;
+                    updateGuidePlayBtn();
+                }
+            }
+
+            btnToggleGuide.addEventListener('click', function () {
+                setGuideVisible(interactiveGuideSection.classList.contains('hidden'));
+            });
+            btnHideGuide.addEventListener('click', function () {
+                setGuideVisible(false);
+            });
+
+            // === פונקציות חישוב וממשק המחשבון ===
+            function evLetter(index) {
+                return EV_LETTERS[index] || ('E' + (index + 1));
+            }
+
+            function formatNum(num, decimals = 6) {
+                if (!Number.isFinite(num)) return '0';
+                return parseFloat(num.toFixed(decimals)).toString();
+            }
+
+            function showError(msg) {
+                errorText.textContent = msg;
+                errorBox.classList.remove('hidden');
+                resultsSection.classList.add('hidden');
+            }
+
+            function hideError() {
+                errorBox.classList.add('hidden');
+            }
+
+            function updateLiveComplement() {
+                const raw = inputPA.value.trim();
+                const val = parseFloat(raw);
+                const maxVal = inputMode === 'decimal' ? 1 : 100;
+                if (raw === '' || isNaN(val) || val < 0 || val > maxVal) {
+                    livePNotA.textContent = '—';
+                    return;
+                }
+                const comp = maxVal - val;
+                livePNotA.textContent = inputMode === 'decimal'
+                    ? formatNum(comp, 6)
+                    : formatNum(comp, 4) + '%';
+            }
+
+            function updateMultiSum() {
+                let sum = 0;
+                let hasAny = false;
+                hypotheses.forEach(function (h) {
+                    const v = parseFloat(h.pA);
+                    if (!isNaN(v)) {
+                        sum += v;
+                        hasAny = true;
+                    }
+                });
+
+                const target = inputMode === 'decimal' ? 1 : 100;
+                const tol = inputMode === 'decimal' ? PRIOR_SUM_TOLERANCE : PRIOR_SUM_TOLERANCE * 100;
+                multiSumValue.textContent = inputMode === 'decimal'
+                    ? formatNum(sum, 4)
+                    : formatNum(sum, 2) + '%';
+
+                if (!hasAny) {
+                    multiSumBadge.className = 'inline-flex items-center justify-between sm:justify-start gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold bg-slate-50 border-slate-200 text-slate-700';
+                    multiSumStatus.textContent = '';
+                    return;
+                }
+
+                const diff = Math.abs(sum - target);
+                if (diff <= tol) {
+                    multiSumBadge.className = 'inline-flex items-center justify-between sm:justify-start gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold bg-emerald-50 border-emerald-200 text-emerald-800';
+                    multiSumStatus.textContent = '✓ תקין';
+                } else {
+                    multiSumBadge.className = 'inline-flex items-center justify-between sm:justify-start gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold bg-amber-50 border-amber-300 text-amber-800';
+                    multiSumStatus.textContent = inputMode === 'decimal' ? '(צריך להיות 1)' : '(צריך להיות 100%)';
+                }
+            }
+
+            // ציור ראיות דינמיות עבור טאב 2
+            function renderStdEvidences() {
+                stdEvidencesList.innerHTML = '';
+                const suffixHidden = inputMode === 'decimal' ? 'hidden' : '';
+                const inputPadLeft = inputMode === 'decimal' ? '' : 'pl-10';
+                const pTruePlaceholder = inputMode === 'decimal' ? 'למשל: 0.9' : 'למשל: 90';
+                const pFalsePlaceholder = inputMode === 'decimal' ? 'למשל: 0.1' : 'למשל: 10';
+
+                stdEvidences.forEach(function (ev, idx) {
+                    const letter = evLetter(idx);
+                    const prevList = [];
+                    for (let i = 0; i < idx; i++) prevList.push(evLetter(i));
+                    const condSuffix = prevList.length > 0 ? ', ' + prevList.join(', ') : '';
+
+                    const disableRemove = stdEvidences.length <= 1;
+                    const removeClasses = disableRemove
+                        ? 'border-slate-200 text-slate-300 cursor-not-allowed'
+                        : 'border-rose-200 text-rose-600 bg-white hover:bg-rose-50 cursor-pointer';
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 space-y-3';
+                    card.innerHTML =
+                        '<div class="flex items-center justify-between gap-2">' +
+                            '<div class="flex items-center gap-2 flex-1">' +
+                                '<span class="math-ltr text-xs font-extrabold bg-purple-100 text-purple-800 px-2.5 py-1 rounded-lg">ראיה ' + escapeHtml(letter) + '</span>' +
+                                '<input type="text" data-stdev-field="name" data-id="' + ev.id + '" value="' + escapeHtml(ev.name) + '"' +
+                                ' placeholder="שם אופציונלי (למשל: בדיקה ' + (idx + 1) + ')"' +
+                                ' class="flex-1 text-sm font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-purple-500/30">' +
+                            '</div>' +
+                            '<button type="button" data-stdev-action="remove" data-id="' + ev.id + '" ' + (disableRemove ? 'disabled' : '') +
+                            ' class="px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors ' + removeClasses + '">מחק</button>' +
+                        '</div>' +
+                        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                            '<div class="space-y-1.5">' +
+                                '<label class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">' +
+                                    '<span class="math-ltr bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-100 text-xs">P(' + escapeHtml(letter) + '|A' + escapeHtml(condSuffix) + ')</span>' +
+                                    '<span>אם A נכונה' + (prevList.length > 0 ? ' וגם ' + escapeHtml(prevList.join(', ')) + ' קרו' : '') + '</span>' +
+                                '</label>' +
+                                '<div class="relative">' +
+                                    '<input type="number" step="any" data-stdev-field="pBA" data-id="' + ev.id + '" value="' + escapeHtml(ev.pBA) + '"' +
+                                    ' placeholder="' + pTruePlaceholder + '"' +
+                                    ' class="math-ltr w-full text-base font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 ' + inputPadLeft + ' focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-right">' +
+                                    '<span class="' + suffixHidden + ' absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm select-none">%</span>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="space-y-1.5">' +
+                                '<label class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">' +
+                                    '<span class="math-ltr bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-100 text-xs">P(' + escapeHtml(letter) + '|¬A' + escapeHtml(condSuffix) + ')</span>' +
+                                    '<span>אם A שגויה' + (prevList.length > 0 ? ' אבל ' + escapeHtml(prevList.join(', ')) + ' קרו' : '') + '</span>' +
+                                '</label>' +
+                                '<div class="relative">' +
+                                    '<input type="number" step="any" data-stdev-field="pBNotA" data-id="' + ev.id + '" value="' + escapeHtml(ev.pBNotA) + '"' +
+                                    ' placeholder="' + pFalsePlaceholder + '"' +
+                                    ' class="math-ltr w-full text-base font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 ' + inputPadLeft + ' focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-right">' +
+                                    '<span class="' + suffixHidden + ' absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm select-none">%</span>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>';
+                    stdEvidencesList.appendChild(card);
+                });
+            }
+
+            // ציור שורות השערות בטאב 3
+            function renderHypotheses() {
+                hypothesesList.innerHTML = '';
+                const pPlaceholder = inputMode === 'decimal' ? '0.3' : '30';
+                const suffixHidden = inputMode === 'decimal' ? 'hidden' : '';
+                const inputPadLeft = inputMode === 'decimal' ? '' : 'pl-8';
+
+                if (!hypotheses.some(function (h) { return h.id === selectedHighlightId; })) {
+                    selectedHighlightId = hypotheses[0].id;
+                }
+
+                hypotheses.forEach(function (h, idx) {
+                    const row = document.createElement('div');
+                    row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-center bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3';
+
+                    const checkedAttr = h.id === selectedHighlightId ? 'checked' : '';
+                    const disableRemove = hypotheses.length <= 2;
+                    const removeClasses = disableRemove
+                        ? 'border-slate-200 text-slate-300 cursor-not-allowed'
+                        : 'border-rose-200 text-rose-600 bg-white hover:bg-rose-50 cursor-pointer';
+
+                    row.innerHTML =
+                        '<div class="sm:col-span-1 flex items-center justify-between sm:justify-center">' +
+                            '<span class="sm:hidden text-xs font-bold text-indigo-700">סמן כ-A<sub>k</sub> להדגשה:</span>' +
+                            '<input type="radio" name="highlightHypothesis" data-action="select" data-id="' + h.id + '" ' + checkedAttr +
+                            ' class="w-4 h-4 accent-indigo-600 cursor-pointer">' +
+                        '</div>' +
+                        '<div class="sm:col-span-6 space-y-1">' +
+                            '<label class="sm:hidden text-xs font-bold text-slate-600">שם השערה (A' + (idx + 1) + ')</label>' +
+                            '<input type="text" data-field="name" data-id="' + h.id + '" value="' + escapeHtml(h.name) + '"' +
+                            ' placeholder="למשל: A' + (idx + 1) + '"' +
+                            ' class="w-full text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">' +
+                        '</div>' +
+                        '<div class="sm:col-span-4 space-y-1">' +
+                            '<label class="sm:hidden text-xs font-bold text-indigo-700">אפריורי P(A' + (idx + 1) + ')</label>' +
+                            '<div class="relative">' +
+                                '<input type="number" step="any" data-field="pA" data-id="' + h.id + '" value="' + escapeHtml(h.pA) + '"' +
+                                ' placeholder="' + pPlaceholder + '"' +
+                                ' class="math-ltr w-full text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2.5 ' + inputPadLeft + ' focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-right">' +
+                                '<span class="' + suffixHidden + ' absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs select-none">%</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="sm:col-span-1 flex justify-end sm:justify-center">' +
+                            '<button type="button" data-action="remove" data-id="' + h.id + '" ' + (disableRemove ? 'disabled' : '') +
+                            ' title="מחק השערה" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition-colors ' + removeClasses + '">מחק</button>' +
+                        '</div>';
+
+                    hypothesesList.appendChild(row);
+                });
+
+                updateMultiSum();
+                renderMultiEvidences();
+            }
+
+            // ציור ראיות דינמיות בטאב 3
+            function renderMultiEvidences() {
+                multiEvidencesList.innerHTML = '';
+                const bPlaceholder = inputMode === 'decimal' ? '0.1' : '10';
+                const suffixHidden = inputMode === 'decimal' ? 'hidden' : '';
+                const inputPadLeft = inputMode === 'decimal' ? '' : 'pl-8';
+
+                multiEvidences.forEach(function (ev, ei) {
+                    const letter = evLetter(ei);
+                    const disableRemove = multiEvidences.length <= 1;
+                    const removeClasses = disableRemove
+                        ? 'border-slate-200 text-slate-300 cursor-not-allowed'
+                        : 'border-rose-200 text-rose-600 bg-white hover:bg-rose-50 cursor-pointer';
+
+                    const prevMulti = [];
+                    for (let pi = 0; pi < ei; pi++) prevMulti.push(evLetter(pi));
+                    const multiCondSuffix = prevMulti.length > 0 ? ', ' + prevMulti.join(', ') : '';
+                    let inputsGridHtml = '';
+                    hypotheses.forEach(function (h, hi) {
+                        const hLabel = h.name.trim() || ('A' + (hi + 1));
+                        const val = ev.liks[h.id] !== undefined ? ev.liks[h.id] : '';
+                        inputsGridHtml +=
+                            '<div class="space-y-1">' +
+                                '<label class="text-xs font-bold text-slate-700 flex items-center justify-between gap-1">' +
+                                    '<span class="truncate">' + escapeHtml(hLabel) + '</span>' +
+                                    '<span class="math-ltr text-[11px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-100 shrink-0">P(' + escapeHtml(letter) + '|A' + (hi + 1) + escapeHtml(multiCondSuffix) + ')</span>' +
+                                '</label>' +
+                                '<div class="relative">' +
+                                    '<input type="number" step="any" data-multiev-lik="true" data-evid="' + ev.id + '" data-hid="' + h.id + '" value="' + escapeHtml(val) + '"' +
+                                    ' placeholder="' + bPlaceholder + '"' +
+                                    ' class="math-ltr w-full text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2 ' + inputPadLeft + ' focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-right">' +
+                                    '<span class="' + suffixHidden + ' absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs select-none">%</span>' +
+                                '</div>' +
+                            '</div>';
+                    });
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 space-y-3';
+                    card.innerHTML =
+                        '<div class="flex items-center justify-between gap-2">' +
+                            '<div class="flex items-center gap-2 flex-1">' +
+                                '<span class="math-ltr text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">ראיה ' + escapeHtml(letter) + '</span>' +
+                                '<input type="text" data-multiev-field="name" data-evid="' + ev.id + '" value="' + escapeHtml(ev.name) + '"' +
+                                ' placeholder="שם אופציונלי (למשל: טלסקופ ' + (ei + 1) + ')"' +
+                                ' class="flex-1 text-sm font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">' +
+                            '</div>' +
+                            '<button type="button" data-multiev-action="remove" data-evid="' + ev.id + '" ' + (disableRemove ? 'disabled' : '') +
+                            ' class="px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors ' + removeClasses + '">מחק</button>' +
+                        '</div>' +
+                        '<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">' +
+                            inputsGridHtml +
+                        '</div>';
+
+                    multiEvidencesList.appendChild(card);
+                });
+            }
+
+            // מעבר בין טאבים
+            function setEvidenceMode(newMode) {
+                evidenceMode = newMode;
+                hideError();
+                resultsSection.classList.add('hidden');
+
+                const activeCls = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 bg-white text-indigo-700 shadow-sm border border-slate-200/60 cursor-pointer';
+                const inactiveCls = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer';
+
+                tabSingle.className = evidenceMode === 'single' ? activeCls : inactiveCls;
+                tabDouble.className = evidenceMode === 'double' ? activeCls : inactiveCls;
+                tabMulti.className = evidenceMode === 'multi' ? activeCls : inactiveCls;
+
+                tabSingle.setAttribute('aria-selected', String(evidenceMode === 'single'));
+                tabDouble.setAttribute('aria-selected', String(evidenceMode === 'double'));
+                tabMulti.setAttribute('aria-selected', String(evidenceMode === 'multi'));
+
+                presetsSingle.classList.toggle('hidden', evidenceMode !== 'single');
+                presetsDouble.classList.toggle('hidden', evidenceMode !== 'double');
+                presetsMulti.classList.toggle('hidden', evidenceMode !== 'multi');
+
+                standardFields.classList.toggle('hidden', evidenceMode === 'multi');
+                singleOnlyFields.classList.toggle('hidden', evidenceMode !== 'single');
+                dynamicEvidencesSection.classList.toggle('hidden', evidenceMode !== 'double');
+                multiFields.classList.toggle('hidden', evidenceMode !== 'multi');
+            }
+
+            // מעבר בין עשרוני לאחוזים עם המרה אוטומטית
+            function setInputMode(newMode) {
+                if (inputMode === newMode) return;
+                const convert = function (val) {
+                    if (val === '' || isNaN(parseFloat(val))) return val;
+                    return newMode === 'percent'
+                        ? formatNum(parseFloat(val) * 100, 4)
+                        : formatNum(parseFloat(val) / 100, 6);
+                };
+
+                [inputPA, inputPBA, inputPBNotA].forEach(function (el) {
+                    el.value = convert(el.value);
+                });
+
+                stdEvidences.forEach(function (ev) {
+                    ev.pBA = convert(ev.pBA);
+                    ev.pBNotA = convert(ev.pBNotA);
+                });
+
+                hypotheses.forEach(function (h) {
+                    h.pA = convert(h.pA);
+                });
+
+                multiEvidences.forEach(function (ev) {
+                    Object.keys(ev.liks).forEach(function (hid) {
+                        ev.liks[hid] = convert(ev.liks[hid]);
+                    });
+                });
+
+                inputMode = newMode;
+                hideError();
+
+                if (inputMode === 'decimal') {
+                    btnModeDecimal.className = 'px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all duration-200 bg-white text-indigo-700 shadow-sm cursor-pointer';
+                    btnModePercent.className = 'px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 cursor-pointer';
+                    document.querySelectorAll('.unit-suffix').forEach(function (s) { s.classList.add('hidden'); });
+                    [inputPA, inputPBA, inputPBNotA].forEach(function (el) { el.classList.remove('pl-10'); });
+                    inputPA.placeholder = 'למשל: 0.01';
+                    inputPBA.placeholder = 'למשל: 0.99';
+                    inputPBNotA.placeholder = 'למשל: 0.05';
+                } else {
+                    btnModePercent.className = 'px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all duration-200 bg-white text-indigo-700 shadow-sm cursor-pointer';
+                    btnModeDecimal.className = 'px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 cursor-pointer';
+                    document.querySelectorAll('.unit-suffix').forEach(function (s) { s.classList.remove('hidden'); });
+                    [inputPA, inputPBA, inputPBNotA].forEach(function (el) { el.classList.add('pl-10'); });
+                    inputPA.placeholder = 'למשל: 1';
+                    inputPBA.placeholder = 'למשל: 99';
+                    inputPBNotA.placeholder = 'למשל: 5';
+                }
+
+                updateLiveComplement();
+                renderStdEvidences();
+                renderHypotheses();
+            }
+
+            // הצגת תוצאות של מספר השערות + מספר ראיות
+            function renderMultiResults() {
+                if (!lastMultiResults) return;
+                const items = lastMultiResults.items;
+                const stepLogs = lastMultiResults.stepLogs;
+
+                const activeItem = items.find(function (x) { return x.id === selectedHighlightId; }) || items[0];
+                const postPct = activeItem.posterior * 100;
+
+                document.getElementById('resBadge').textContent = 'P(Aₖ | E₁..E' + stepLogs.length + ')';
+                document.getElementById('resSubheading').innerHTML = 'ההסתברות המעודכנת עבור ההשערה המודגשת: <strong class="text-white">' + escapeHtml(activeItem.name) + '</strong> (לאחר ' + stepLogs.length + ' ראיות)';
+                document.getElementById('resPercent').textContent = formatNum(postPct, 2) + '%';
+                document.getElementById('resDecimal').textContent = formatNum(activeItem.posterior, 4);
+
+                document.getElementById('singleBarContainer').classList.add('hidden');
+                document.getElementById('evolutionChartContainer').classList.add('hidden');
+                document.getElementById('singleStepsCard').classList.add('hidden');
+                document.getElementById('doubleStepsCard').classList.add('hidden');
+                document.getElementById('multiStepsCard').classList.remove('hidden');
+
+                document.getElementById('multiEvCountBadge').textContent = stepLogs.length;
+
+                const tbody = document.getElementById('multiResultsTableBody');
+                tbody.innerHTML = '';
+                items.forEach(function (item) {
+                    const isActive = item.id === activeItem.id;
+                    const tr = document.createElement('tr');
+                    tr.className = isActive ? 'bg-indigo-50/70 font-semibold' : 'hover:bg-slate-50';
+                    tr.innerHTML =
+                        '<td class="px-4 py-3 text-slate-900">' + escapeHtml(item.name) + (isActive ? ' <span class="text-[11px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full mr-1">מודגשת (Aₖ)</span>' : '') + '</td>' +
+                        '<td class="px-4 py-3 math-ltr text-center text-slate-600">' + formatNum(item.pA * 100, 2) + '% (' + formatNum(item.pA, 4) + ')</td>' +
+                        '<td class="px-4 py-3 math-ltr text-center font-extrabold ' + (isActive ? 'text-indigo-700' : 'text-slate-900') + '">' + formatNum(item.posterior * 100, 2) + '% (' + formatNum(item.posterior, 4) + ')</td>';
+                    tbody.appendChild(tr);
+                });
+
+                const stepsContainer = document.getElementById('multiStepByStepList');
+                stepsContainer.innerHTML = '';
+                stepLogs.forEach(function (log) {
+                    const div = document.createElement('div');
+                    div.className = 'bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-1';
+                    const summary = log.probs.map(function (p, i) {
+                        return escapeHtml(items[i].name) + ': <strong class="math-ltr text-indigo-700">' + formatNum(p * 100, 2) + '%</strong>';
+                    }).join(' &nbsp;|&nbsp; ');
+                    div.innerHTML =
+                        '<div class="font-bold text-slate-800">אחרי ' + escapeHtml(log.evLabel) + ' <span class="text-xs font-normal text-slate-500">(מכנה = <span class="math-ltr">' + formatNum(log.denom, 6) + '</span>)</span>:</div>' +
+                        '<div class="text-slate-700">' + summary + '</div>';
+                    stepsContainer.appendChild(div);
+                });
+
+                const chart = document.getElementById('multiComparisonChart');
+                chart.innerHTML = '';
+                items.forEach(function (item) {
+                    const isActive = item.id === activeItem.id;
+                    const priorP = item.pA * 100;
+                    const postP = item.posterior * 100;
+                    const div = document.createElement('div');
+                    div.className = 'p-3 rounded-2xl border space-y-1.5 ' + (isActive ? 'bg-indigo-50/40 border-indigo-200' : 'bg-slate-50/60 border-slate-100');
+                    div.innerHTML =
+                        '<div class="flex justify-between text-xs sm:text-sm font-bold text-slate-800">' +
+                            '<span>' + escapeHtml(item.name) + '</span>' +
+                            '<span class="math-ltr text-xs text-slate-500">' + formatNum(priorP, 1) + '% → <strong class="text-indigo-700">' + formatNum(postP, 2) + '%</strong></span>' +
+                        '</div>' +
+                        '<div class="space-y-1">' +
+                            '<div class="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden"><div class="bg-slate-400 h-full rounded-full" style="width: ' + Math.min(100, priorP) + '%"></div></div>' +
+                            '<div class="w-full h-3 bg-slate-200/70 rounded-full overflow-hidden"><div class="bg-indigo-600 h-full rounded-full" style="width: ' + Math.min(100, postP) + '%"></div></div>' +
+                        '</div>';
+                    chart.appendChild(div);
+                });
+            }
+
+            // פונקציית החישוב המרכזית
+            function calculateBayes() {
+                try {
+                    hideError();
+                    const maxVal = inputMode === 'decimal' ? 1 : 100;
+                    const rangeLabel = inputMode === 'decimal' ? '0 ל-1' : '0% ל-100%';
+
+                    if (evidenceMode === 'multi') {
+                        const baseItems = [];
+                        let sumPrior = 0;
+
+                        for (let i = 0; i < hypotheses.length; i++) {
+                            const h = hypotheses[i];
+                            const label = h.name.trim() || ('A' + (i + 1));
+                            if (h.pA === '') {
+                                showError('נא למלא הסתברות אפריורית עבור ההשערה "' + label + '".');
+                                return;
+                            }
+                            const vPA = parseFloat(h.pA);
+                            if (isNaN(vPA) || vPA < 0 || vPA > maxVal) {
+                                showError('ההסתברות האפריורית של "' + label + '" חייבת להיות בין ' + rangeLabel + '.');
+                                return;
+                            }
+                            const pA = inputMode === 'decimal' ? vPA : vPA / 100;
+                            sumPrior += pA;
+                            baseItems.push({ id: h.id, name: label, pA: pA });
+                        }
+
+                        if (Math.abs(sumPrior - 1) > PRIOR_SUM_TOLERANCE) {
+                            const shownSum = inputMode === 'decimal' ? formatNum(sumPrior, 4) : formatNum(sumPrior * 100, 2) + '%';
+                            showError('סכום ההסתברויות האפריוריות הוא ' + shownSum + ' וחייב להיות שווה ל-' + (inputMode === 'decimal' ? '1' : '100%') + ' (סטייה מותרת עד 0.5%).');
+                            return;
+                        }
+
+                        let probs = baseItems.map(function (it) { return it.pA; });
+                        const stepLogs = [];
+
+                        for (let ei = 0; ei < multiEvidences.length; ei++) {
+                            const ev = multiEvidences[ei];
+                            const letter = evLetter(ei);
+                            const evLabel = ev.name.trim() ? ('ראיה ' + letter + ' (' + ev.name.trim() + ')') : ('ראיה ' + letter);
+                            const liks = [];
+
+                            for (let hi = 0; hi < baseItems.length; hi++) {
+                                const h = baseItems[hi];
+                                const rawLik = ev.liks[h.id];
+                                if (rawLik === undefined || rawLik === '') {
+                                    showError('נא למלא את ערך ההסתברות עבור ' + evLabel + ' בהשערה "' + h.name + '".');
+                                    return;
+                                }
+                                const vLik = parseFloat(rawLik);
+                                if (isNaN(vLik) || vLik < 0 || vLik > maxVal) {
+                                    showError('הסתברות ' + evLabel + ' עבור "' + h.name + '" חייבת להיות בין ' + rangeLabel + '.');
+                                    return;
+                                }
+                                liks.push(inputMode === 'decimal' ? vLik : vLik / 100);
+                            }
+
+                            const nums = probs.map(function (p, hi) { return p * liks[hi]; });
+                            const denom = nums.reduce(function (a, b) { return a + b; }, 0);
+                            if (denom === 0) {
+                                showError('לא ניתן לחלק באפס: ההסתברות הכוללת לראות את ' + evLabel + ' היא 0.');
+                                return;
+                            }
+                            probs = nums.map(function (n) { return n / denom; });
+                            stepLogs.push({ evLabel: evLabel, denom: denom, probs: probs.slice() });
+                        }
+
+                        const finalItems = baseItems.map(function (it, i) {
+                            return Object.assign({}, it, { posterior: probs[i] });
+                        });
+
+                        lastMultiResults = { items: finalItems, stepLogs: stepLogs };
+                        renderMultiResults();
+                        resultsSection.classList.remove('hidden');
+                        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        return;
+                    }
+
+                    // טאב 1 או טאב 2: בדיקת P(A)
+                    const rawPA = inputPA.value.trim();
+                    if (rawPA === '') {
+                        showError('נא למלא את ההסתברות האפריורית P(A).');
+                        return;
+                    }
+                    const valPA = parseFloat(rawPA);
+                    if (isNaN(valPA) || valPA < 0 || valPA > maxVal) {
+                        showError('ההסתברות האפריורית P(A) חייבת להיות בטווח שבין ' + rangeLabel + '.');
+                        return;
+                    }
+                    const pA = inputMode === 'decimal' ? valPA : valPA / 100;
+
+                    if (evidenceMode === 'single') {
+                        const rawPBA = inputPBA.value.trim();
+                        const rawPBNotA = inputPBNotA.value.trim();
+                        if (rawPBA === '' || rawPBNotA === '') {
+                            showError('נא למלא את כל המשבצות הנדרשות כדי לבצע את החישוב.');
+                            return;
+                        }
+                        const valPBA = parseFloat(rawPBA);
+                        const valPBNotA = parseFloat(rawPBNotA);
+                        if ([valPBA, valPBNotA].some(isNaN)) {
+                            showError('נא להזין מספרים תקינים בלבד.');
+                            return;
+                        }
+                        if ([valPBA, valPBNotA].some(function (v) { return v < 0 || v > maxVal; })) {
+                            showError('כל ההסתברויות חייבות להיות בטווח שבין ' + rangeLabel + '.');
+                            return;
+                        }
+
+                        const pBA = inputMode === 'decimal' ? valPBA : valPBA / 100;
+                        const pBNotA = inputMode === 'decimal' ? valPBNotA : valPBNotA / 100;
+                        const pNotA = 1 - pA;
+                        const numB = pBA * pA;
+                        const falseB = pBNotA * pNotA;
+                        const denB = numB + falseB;
+
+                        if (denB === 0) {
+                            showError('לא ניתן לחלק באפס: ההסתברות הכוללת לראות את ראיה B היא 0.');
+                            return;
+                        }
+
+                        const pAB = numB / denB;
+                        const posteriorPct = pAB * 100;
+                        const falseSharePct = (falseB / denB) * 100;
+
+                        document.getElementById('resBadge').textContent = 'P(A | B)';
+                        document.getElementById('resSubheading').innerHTML = 'הסיכוי שההשערה (<span class="math-ltr font-semibold">A</span>) נכונה לאור הראיה (<span class="math-ltr font-semibold">B</span>)';
+                        document.getElementById('resPercent').textContent = formatNum(posteriorPct, 2) + '%';
+                        document.getElementById('resDecimal').textContent = formatNum(pAB, 4);
+
+                        document.getElementById('singleBarContainer').classList.remove('hidden');
+                        document.getElementById('evolutionChartContainer').classList.add('hidden');
+                        document.getElementById('singleStepsCard').classList.remove('hidden');
+                        document.getElementById('doubleStepsCard').classList.add('hidden');
+                        document.getElementById('multiStepsCard').classList.add('hidden');
+
+                        document.getElementById('barTruePct').textContent = formatNum(posteriorPct, 1) + '%';
+                        document.getElementById('barFalsePct').textContent = formatNum(falseSharePct, 1) + '%';
+                        document.getElementById('barTrueSegment').style.width = posteriorPct + '%';
+                        document.getElementById('barFalseSegment').style.width = falseSharePct + '%';
+
+                        document.getElementById('valPNotA').textContent = formatNum(pNotA, 4);
+                        document.getElementById('valNumerator').textContent = formatNum(numB, 6);
+                        document.getElementById('valFalseAlarm').textContent = formatNum(falseB, 6);
+                        document.getElementById('valDenominator').textContent = formatNum(denB, 6);
+
+                        document.getElementById('singleSubstitutionLine').textContent =
+                            'P(A | B) = ' + formatNum(numB, 6) + ' / ' + formatNum(denB, 6) + ' = ' + formatNum(pAB, 4) + ' (' + formatNum(posteriorPct, 2) + '%)';
+                    } else {
+                        // טאב 2: מספר ראיות ללא הגבלה (עדכון סדרתי)
+                        let currentP = pA;
+                        const evoItems = [{ label: 'לפני ראיות P(A)', pct: currentP * 100, color: 'bg-slate-300' }];
+                        const stepHtmlArr = [];
+                        const seenLetters = [];
+
+                        for (let i = 0; i < stdEvidences.length; i++) {
+                            const ev = stdEvidences[i];
+                            const letter = evLetter(i);
+                            seenLetters.push(letter);
+                            const evName = ev.name.trim() ? ('ראיה ' + letter + ' (' + ev.name.trim() + ')') : ('ראיה ' + letter);
+                            if (ev.pBA === '' || ev.pBNotA === '') {
+                                showError('נא למלא את שני הערכים עבור ' + evName + '.');
+                                return;
+                            }
+                            const v1 = parseFloat(ev.pBA);
+                            const v0 = parseFloat(ev.pBNotA);
+                            if (isNaN(v1) || isNaN(v0) || v1 < 0 || v1 > maxVal || v0 < 0 || v0 > maxVal) {
+                                showError('הערכים עבור ' + evName + ' חייבים להיות בטווח שבין ' + rangeLabel + '.');
+                                return;
+                            }
+                            const l1 = inputMode === 'decimal' ? v1 : v1 / 100;
+                            const l0 = inputMode === 'decimal' ? v0 : v0 / 100;
+
+                            const num = l1 * currentP;
+                            const den = num + l0 * (1 - currentP);
+                            if (den === 0) {
+                                showError('לא ניתן לחלק באפס: ההסתברות הכוללת ב-' + evName + ' היא 0.');
+                                return;
+                            }
+                            const nextP = num / den;
+                            const isLast = i === stdEvidences.length - 1;
+                            evoItems.push({
+                                label: 'אחרי ' + letter,
+                                pct: nextP * 100,
+                                color: isLast ? 'bg-emerald-400' : 'bg-sky-300'
+                            });
+
+                            stepHtmlArr.push(
+                                '<div class="' + (isLast ? 'bg-indigo-50/70 border-indigo-200' : 'bg-slate-50 border-slate-200/80') + ' border rounded-2xl p-4 space-y-1.5">' +
+                                    '<div class="font-bold ' + (isLast ? 'text-indigo-900' : 'text-slate-800') + '">שלב ' + (i + 1) + ': עדכון לאחר ' + escapeHtml(evName) + '</div>' +
+                                    '<div class="math-ltr text-xs sm:text-sm font-semibold ' + (isLast ? 'text-indigo-900' : 'text-slate-700') + ' overflow-x-auto">' +
+                                        'P(A | ' + escapeHtml(seenLetters.join(', ')) + ') = (' + formatNum(l1, 6) + ' · ' + formatNum(currentP, 6) + ') / ' + formatNum(den, 6) + ' = ' + formatNum(nextP, 4) + ' (' + formatNum(nextP * 100, 2) + '%)' +
+                                    '</div>' +
+                                '</div>'
+                            );
+
+                            currentP = nextP;
+                        }
+
+                        const allLetters = seenLetters.join(', ');
+                        const finalPct = currentP * 100;
+
+                        document.getElementById('resBadge').textContent = 'P(A | ' + allLetters + ')';
+                        document.getElementById('resSubheading').innerHTML = 'הסיכוי שההשערה (<span class="math-ltr font-semibold">A</span>) נכונה לאחר כל ' + stdEvidences.length + ' הראיות';
+                        document.getElementById('resPercent').textContent = formatNum(finalPct, 2) + '%';
+                        document.getElementById('resDecimal').textContent = formatNum(currentP, 4);
+
+                        document.getElementById('singleBarContainer').classList.add('hidden');
+                        document.getElementById('evolutionChartContainer').classList.remove('hidden');
+                        document.getElementById('singleStepsCard').classList.add('hidden');
+                        document.getElementById('doubleStepsCard').classList.remove('hidden');
+                        document.getElementById('multiStepsCard').classList.add('hidden');
+
+                        const evoBarsList = document.getElementById('evoBarsList');
+                        evoBarsList.innerHTML = '';
+                        evoItems.forEach(function (item) {
+                            const row = document.createElement('div');
+                            row.className = 'flex items-center gap-3';
+                            row.innerHTML =
+                                '<span class="w-28 shrink-0 text-indigo-100 font-semibold truncate">' + escapeHtml(item.label) + '</span>' +
+                                '<div class="flex-1 h-3 bg-white/15 rounded-full overflow-hidden">' +
+                                    '<div class="' + item.color + ' h-full transition-all duration-500" style="width: ' + Math.min(100, item.pct) + '%"></div>' +
+                                '</div>' +
+                                '<span class="math-ltr w-16 text-left font-bold text-white">' + formatNum(item.pct, 2) + '%</span>';
+                            evoBarsList.appendChild(row);
+                        });
+
+                        document.getElementById('dynamicStepsList').innerHTML = stepHtmlArr.join('');
+                    }
+
+                    resultsSection.classList.remove('hidden');
+                    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } catch (err) {
+                    showError('אירעה שגיאה בלתי צפויה בחישוב. בדוק את הערכים שהזנת ונסה שוב.');
+                }
+            }
+
+            // תמיכה בלחיצה על Enter להפעלת חישוב מתוך שדות הקלט
+            document.querySelector('main').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                    e.preventDefault();
+                    calculateBayes();
+                }
+            });
+
+            // חיבור מאזינים
+            tabSingle.addEventListener('click', function () { setEvidenceMode('single'); });
+            tabDouble.addEventListener('click', function () { setEvidenceMode('double'); });
+            tabMulti.addEventListener('click', function () { setEvidenceMode('multi'); });
+
+            btnModeDecimal.addEventListener('click', function () { setInputMode('decimal'); });
+            btnModePercent.addEventListener('click', function () { setInputMode('percent'); });
+            inputPA.addEventListener('input', updateLiveComplement);
+            btnCalculate.addEventListener('click', calculateBayes);
+
+            btnClear.addEventListener('click', function () {
+                if (evidenceMode === 'multi') {
+                    hypotheses = [
+                        { id: 1, name: 'A1', pA: '' },
+                        { id: 2, name: 'A2', pA: '' },
+                        { id: 3, name: 'A3', pA: '' }
+                    ];
+                    nextHypId = 4;
+                    selectedHighlightId = 1;
+                    multiEvidences = [{ id: 1, name: '', liks: { 1: '', 2: '', 3: '' } }];
+                    nextMultiEvId = 2;
+                    renderHypotheses();
+                } else if (evidenceMode === 'double') {
+                    inputPA.value = '';
+                    updateLiveComplement();
+                    stdEvidences = [
+                        { id: 1, name: '', pBA: '', pBNotA: '' },
+                        { id: 2, name: '', pBA: '', pBNotA: '' }
+                    ];
+                    nextStdEvId = 3;
+                    renderStdEvidences();
+                } else {
+                    inputPA.value = '';
+                    inputPBA.value = '';
+                    inputPBNotA.value = '';
+                    updateLiveComplement();
+                }
+                hideError();
+                resultsSection.classList.add('hidden');
+            });
+
+            // הוספה / עריכה / מחיקה בטאב 2
+            btnAddStdEvidence.addEventListener('click', function () {
+                stdEvidences.push({ id: nextStdEvId++, name: '', pBA: '', pBNotA: '' });
+                renderStdEvidences();
+            });
+
+            stdEvidencesList.addEventListener('input', function (e) {
+                const target = e.target;
+                const id = parseInt(target.getAttribute('data-id'), 10);
+                const field = target.getAttribute('data-stdev-field');
+                if (!id || !field) return;
+                const item = stdEvidences.find(function (x) { return x.id === id; });
+                if (item) item[field] = target.value;
+            });
+
+            stdEvidencesList.addEventListener('click', function (e) {
+                const btn = e.target.closest('button[data-stdev-action="remove"]');
+                if (!btn || stdEvidences.length <= 1) return;
+                const id = parseInt(btn.getAttribute('data-id'), 10);
+                stdEvidences = stdEvidences.filter(function (x) { return x.id !== id; });
+                renderStdEvidences();
+            });
+
+            // הוספה / עריכה / מחיקה של השערות בטאב 3
+            btnAddHypothesis.addEventListener('click', function () {
+                const newId = nextHypId++;
+                hypotheses.push({ id: newId, name: 'A' + (hypotheses.length + 1), pA: '' });
+                multiEvidences.forEach(function (ev) { ev.liks[newId] = ''; });
+                renderHypotheses();
+            });
+
+            hypothesesList.addEventListener('input', function (e) {
+                const target = e.target;
+                const id = parseInt(target.getAttribute('data-id'), 10);
+                const field = target.getAttribute('data-field');
+                if (!id || !field) return;
+                const item = hypotheses.find(function (h) { return h.id === id; });
+                if (item) {
+                    item[field] = target.value;
+                    if (field === 'pA') updateMultiSum();
+                    if (field === 'name') renderMultiEvidences();
+                }
+            });
+
+            hypothesesList.addEventListener('change', function (e) {
+                const target = e.target;
+                if (target.getAttribute('data-action') === 'select') {
+                    selectedHighlightId = parseInt(target.getAttribute('data-id'), 10);
+                    if (lastMultiResults && !resultsSection.classList.contains('hidden')) {
+                        renderMultiResults();
+                    }
+                }
+            });
+
+            hypothesesList.addEventListener('click', function (e) {
+                const btn = e.target.closest('button[data-action="remove"]');
+                if (!btn || hypotheses.length <= 2) return;
+                const id = parseInt(btn.getAttribute('data-id'), 10);
+                hypotheses = hypotheses.filter(function (h) { return h.id !== id; });
+                multiEvidences.forEach(function (ev) { delete ev.liks[id]; });
+                renderHypotheses();
+            });
+
+            // הוספה / עריכה / מחיקה של ראיות בטאב 3
+            btnAddMultiEvidence.addEventListener('click', function () {
+                const liks = {};
+                hypotheses.forEach(function (h) { liks[h.id] = ''; });
+                multiEvidences.push({ id: nextMultiEvId++, name: '', liks: liks });
+                renderMultiEvidences();
+            });
+
+            multiEvidencesList.addEventListener('input', function (e) {
+                const target = e.target;
+                const evId = parseInt(target.getAttribute('data-evid'), 10);
+                const ev = multiEvidences.find(function (x) { return x.id === evId; });
+                if (!ev) return;
+                if (target.getAttribute('data-multiev-field') === 'name') {
+                    ev.name = target.value;
+                } else if (target.getAttribute('data-multiev-lik') === 'true') {
+                    const hId = parseInt(target.getAttribute('data-hid'), 10);
+                    ev.liks[hId] = target.value;
+                }
+            });
+
+            multiEvidencesList.addEventListener('click', function (e) {
+                const btn = e.target.closest('button[data-multiev-action="remove"]');
+                if (!btn || multiEvidences.length <= 1) return;
+                const evId = parseInt(btn.getAttribute('data-evid'), 10);
+                multiEvidences = multiEvidences.filter(function (x) { return x.id !== evId; });
+                renderMultiEvidences();
+            });
+
+            // פונקציות עזר לדוגמאות מהירות
+            function applyPresetMedical() {
+                if (inputMode === 'decimal') {
+                    inputPA.value = '0.01'; inputPBA.value = '0.99'; inputPBNotA.value = '0.05';
+                } else {
+                    inputPA.value = '1'; inputPBA.value = '99'; inputPBNotA.value = '5';
+                }
+                updateLiveComplement();
+                calculateBayes();
+            }
+
+            function applyPresetMedicalDouble() {
+                if (inputMode === 'decimal') {
+                    inputPA.value = '0.01';
+                    stdEvidences = [
+                        { id: 1, name: 'בדיקה ראשונה', pBA: '0.99', pBNotA: '0.05' },
+                        { id: 2, name: 'בדיקה שנייה', pBA: '0.95', pBNotA: '0.08' }
+                    ];
+                } else {
+                    inputPA.value = '1';
+                    stdEvidences = [
+                        { id: 1, name: 'בדיקה ראשונה', pBA: '99', pBNotA: '5' },
+                        { id: 2, name: 'בדיקה שנייה', pBA: '95', pBNotA: '8' }
+                    ];
+                }
+                nextStdEvId = 3;
+                updateLiveComplement();
+                renderStdEvidences();
+                calculateBayes();
+            }
+
+            function applyPresetSpaceMulti() {
+                if (inputMode === 'decimal') {
+                    hypotheses = [
+                        { id: 1, name: 'פולסר', pA: '0.8' },
+                        { id: 2, name: 'לוויין / הפרעה', pA: '0.199' },
+                        { id: 3, name: 'תרבות חוצנית', pA: '0.001' }
+                    ];
+                    multiEvidences = [
+                        { id: 1, name: 'טלסקופ 1', liks: { 1: '0.05', 2: '0.15', 3: '0.95' } },
+                        { id: 2, name: 'טלסקופ 2', liks: { 1: '0.1', 2: '0.25', 3: '0.9' } }
+                    ];
+                } else {
+                    hypotheses = [
+                        { id: 1, name: 'פולסר', pA: '80' },
+                        { id: 2, name: 'לוויין / הפרעה', pA: '19.9' },
+                        { id: 3, name: 'תרבות חוצנית', pA: '0.1' }
+                    ];
+                    multiEvidences = [
+                        { id: 1, name: 'טלסקופ 1', liks: { 1: '5', 2: '15', 3: '95' } },
+                        { id: 2, name: 'טלסקופ 2', liks: { 1: '10', 2: '25', 3: '90' } }
+                    ];
+                }
+                nextHypId = 4;
+                nextMultiEvId = 3;
+                selectedHighlightId = 3;
+                renderHypotheses();
+                calculateBayes();
+            }
+
+            // דוגמאות מהירות: טאב 1
+            document.getElementById('presetMedical').addEventListener('click', applyPresetMedical);
+
+            document.getElementById('presetSpam').addEventListener('click', function () {
+                if (inputMode === 'decimal') {
+                    inputPA.value = '0.2'; inputPBA.value = '0.8'; inputPBNotA.value = '0.05';
+                } else {
+                    inputPA.value = '20'; inputPBA.value = '80'; inputPBNotA.value = '5';
+                }
+                updateLiveComplement();
+                calculateBayes();
+            });
+
+            // דוגמאות מהירות: טאב 2
+            document.getElementById('presetMedicalDouble').addEventListener('click', applyPresetMedicalDouble);
+
+            document.getElementById('presetSetiDouble').addEventListener('click', function () {
+                if (inputMode === 'decimal') {
+                    inputPA.value = '0.001';
+                    stdEvidences = [
+                        { id: 1, name: 'תדר צר וחזורתי', pBA: '0.9', pBNotA: '0.01' },
+                        { id: 2, name: 'אימות בטלסקופ שני', pBA: '0.95', pBNotA: '0.2' },
+                        { id: 3, name: 'אפנון מתמטי', pBA: '0.8', pBNotA: '0.05' }
+                    ];
+                } else {
+                    inputPA.value = '0.1';
+                    stdEvidences = [
+                        { id: 1, name: 'תדר צר וחזורתי', pBA: '90', pBNotA: '1' },
+                        { id: 2, name: 'אימות בטלסקופ שני', pBA: '95', pBNotA: '20' },
+                        { id: 3, name: 'אפנון מתמטי', pBA: '80', pBNotA: '5' }
+                    ];
+                }
+                nextStdEvId = 4;
+                updateLiveComplement();
+                renderStdEvidences();
+                calculateBayes();
+            });
+
+            // דוגמאות מהירות: טאב 3
+            document.getElementById('presetHmo').addEventListener('click', function () {
+                if (inputMode === 'decimal') {
+                    hypotheses = [
+                        { id: 1, name: 'קופה גדולה', pA: '0.5' },
+                        { id: 2, name: 'קופה בינונית', pA: '0.35' },
+                        { id: 3, name: 'קופה קטנה', pA: '0.15' }
+                    ];
+                    multiEvidences = [
+                        { id: 1, name: 'שביעות רצון גבוהה', liks: { 1: '0.1', 2: '0.2', 3: '0.4' } }
+                    ];
+                } else {
+                    hypotheses = [
+                        { id: 1, name: 'קופה גדולה', pA: '50' },
+                        { id: 2, name: 'קופה בינונית', pA: '35' },
+                        { id: 3, name: 'קופה קטנה', pA: '15' }
+                    ];
+                    multiEvidences = [
+                        { id: 1, name: 'שביעות רצון גבוהה', liks: { 1: '10', 2: '20', 3: '40' } }
+                    ];
+                }
+                nextHypId = 4;
+                nextMultiEvId = 2;
+                selectedHighlightId = 1;
+                renderHypotheses();
+                calculateBayes();
+            });
+
+            document.getElementById('presetSpaceMulti').addEventListener('click', applyPresetSpaceMulti);
+
+            // אתחול ראשוני
+            renderStdEvidences();
+            renderHypotheses();
+            updateLiveComplement();
+            btnToggleGuideText.textContent = 'הסתר מדריך אינטראקטיבי';
+            goToGuideSlide(0);
+            startGuideTimer();
+        });
+    </script>
+</body>
+</html>
